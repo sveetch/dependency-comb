@@ -3,7 +3,7 @@
         {
             "key": 1,
             "name": "django",
-            "lateness": 187,
+            "lateness": 185,
             "resolved_version": "1.11.9 - 6 years ago",
             "latest_release": "5.1.2 - 2 months ago",
             "latest_activity": "2 months",
@@ -51,7 +51,7 @@
         {
             "key": 5,
             "name": "requests",
-            "lateness": 55,
+            "lateness": 60,
             "resolved_version": "2.8.1 - 8 years ago",
             "latest_release": "2.32.3 - 2 months ago",
             "latest_activity": "2 months",

@@ -26,6 +26,11 @@ Development
 * Dropped Analyzer argument ``logger``, now the analyzer get the logger object simply
   from ``logging.getLogger()``;
 * Fixed ``report`` command help to display correctly with both click and rich-click;
+* Changed inclusion path resolving from parser so even inclusion paths out of basepath
+  are well resolved;
+* Fixed analyzer to correctly parse release distribution filename used to get release
+  version and date. The previous parser was too naive and leaded to wrong versions and
+  invalid report results, now we use an utility function from ``pypi-simple``;
 
 
 Version 0.5.1 - 2026/11/06

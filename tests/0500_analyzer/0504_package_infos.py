@@ -15,7 +15,10 @@ from dependency_comb.models.package import PackageRequirement
     (
         "diskette>=0.1.0,<0.3.4",
         {
-            "number": Version("0.3.3"),
+            "number": "0.3.3",
+            "version": Version("0.3.3"),
+            "dist_type": "sdist",
+            "requires_python": ">=3.9",
             "published_at": datetime.datetime(2024, 3, 28, 15, 46, 54),
         }
     ),
@@ -26,7 +29,10 @@ from dependency_comb.models.package import PackageRequirement
     (
         "diskette",
         {
-            "number": Version("0.3.6"),
+            "number": "0.3.6",
+            "version": Version("0.3.6"),
+            "dist_type": "sdist",
+            "requires_python": ">=3.9",
             "published_at": datetime.datetime(2024, 9, 1, 20, 1, 50),
         }
     )

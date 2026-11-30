@@ -85,7 +85,7 @@ def test_build_analyzed_table(minimal_analyze):  # noqa: F811
         {
             "key": 1,
             "name": "django",
-            "lateness": 187,
+            "lateness": 185,
             "resolved_version": "1.11.9 - 6 years ago",
             "latest_release": "5.1.2 - 2 months ago",
             "latest_activity": "2 months",
@@ -279,7 +279,7 @@ def test_print_all(minimal_analyze):  # noqa: F811
         {
             "key": 1,
             "name": "django",
-            "lateness": 187,
+            "lateness": 185,
             "resolved_version": "1.11.9 - 6 years ago",
             "latest_release": "5.1.2 - 2 months ago",
             "latest_activity": "2 months",
@@ -327,7 +327,7 @@ def test_write_all(minimal_analyze, tmp_path):  # noqa: F811
         {
             "key": 1,
             "name": "django",
-            "lateness": 187,
+            "lateness": 185,
             "resolved_version": "1.11.9 - 6 years ago",
             "latest_release": "5.1.2 - 2 months ago",
             "latest_activity": "2 months",

@@ -7,12 +7,17 @@ from operator import itemgetter
 
 import requests
 from packaging.version import Version, InvalidVersion
+from packaging.specifiers import SpecifierSet
 
 from .exceptions import AnalyzerError, AnalyzerAPIError
 from .parser import RequirementParser
 from .utils.lists import split_to_chunks
 from .utils.dates import parse_pypi_date
 from . import __pkgname__, __version__
+
+
+from packaging.utils import canonicalize_name
+from pypi_simple import parse_filename, UnparsableFilenameError
 
 
 logger = logging.getLogger(__pkgname__)
@@ -44,23 +49,40 @@ class DependenciesAnalyzer(RequirementParser):
             with the exact same date.
         ignores (boolean): Unused yet, it should be a list of patterns to ignore when
             collecting packages from requirements.
-
+        allowed_distribution_formats (tuple): A list of distribution types allowed for
+            releases. Distribution types not in this list will be ignored when
+            collecting releases. Default value comes from
+            ``DependenciesAnalyzer.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS``.
     Attributes:
         PACKAGE_DETAIL_ENDPOINT (string): Template string to build URL to the Pypi
             JSON API to get package details.
         PACKAGE_RELEASES_ENDPOINT (string): Template string to build URL to the Pypi
             Legacy API to get package releases.
+        DEFAULT_ALLOWED_DISTRIBUTION_FORMATS (tuple): Default list of distribution types
+            allowed for releases.
         statistics (dict): A dict of computed statistics values.
     """
     PACKAGE_DETAIL_ENDPOINT = "https://pypi.org/pypi/{name}/json"
     PACKAGE_RELEASES_ENDPOINT = "https://pypi.org/simple/{name}/"
+    DEFAULT_ALLOWED_DISTRIBUTION_FORMATS = (
+        "dumb",
+        "egg",
+        "msi",
+        "rpm",
+        "sdist",
+        "wheel",
+        "wininst",
+    )
 
     def __init__(self, cachedir=None, api_pause=1, api_timeout=None, api_chunk=None,
-                 now_date=None, ignores=None):
+                 now_date=None, allowed_distribution_formats=None, ignores=None):
         self.cachedir = cachedir
         self.api_chunk = api_chunk or 10
         self.api_pause = api_pause
         self.api_timeout = api_timeout
+        self.allowed_distribution_formats = (
+            allowed_distribution_formats or self.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS
+        )
         self.statistics = None
         self.now_date = now_date or datetime.datetime.now()
         # TODO: Currently not implemented, it should be a list of package names to
@@ -201,42 +223,121 @@ class DependenciesAnalyzer(RequirementParser):
 
         return output
 
-    def format_releases_payload(self, payload):
+    def get_distribution_version(self, package_name, filename):
+        """
+        Parse release distribution filename to extract version.
+
+        This won't be 100% compatible with all package name legacy that were allowed on
+        Pypi but have a great support.
+
+        Arguments:
+            package_name (string): The package name. Used for disambiguation on some
+                filename syntax to help parser.
+            filename (string): A release distribution filename.
+
+        Returns
+            tuple: Respectively the extracted version and discovered distribution type.
+                In case of parser failure or Version coercing failure, it will return a
+                null value and string ``invalid`` and log a debug message.
+        """
+        try:
+            name, version, dist_type = parse_filename(
+                filename,
+                project_hint=canonicalize_name(package_name),
+            )
+        except UnparsableFilenameError:
+            msg = (
+                "Release distribution filename can not be parsed correctly and will "
+                "be ignored: {filename}"
+            )
+            logger.debug(msg.format(filename=filename))
+            return None, "invalid"
+
+        try:
+            version = Version(version)
+        except InvalidVersion:
+            msg = (
+                "Ignored invalid version number '{version}' for package '{name}'"
+            )
+            logger.debug(msg.format(name=package_name, version=version))
+            return None, "invalid"
+
+        return version, dist_type
+
+    def format_releases_payload(self, package_name, payload, environment=None):
         """
         Format package release response payload to an useful one.
 
-        This means we just need each version with its uploading date, everything else
-        is useless from this application view.
+        We only store the oldest distribution for the same release version, newest
+        distributions are forgotten.
 
         .. Note::
-            Version data is only available from the files, since release tarball is
-            standardized well enough we naively parsing the file name to extract the
-            version number.
+            Release item from API does not include a distinct value for its version so
+            we need to parse the distribution filename.
+
+        TODO:
+        * Documentate all these behaviors
 
         Arguments:
+            package_name (string):
             payload (dict): The package releases payload as returned from Legacy API
-                endpoint. We just need about the ``files`` item from this dict.
+                endpoint. We just use the ``files`` item from this dictionnary.
+
+        Keyword Arguments:
+            environment (dict):
 
         Returns:
-            list: List of dictionnaries for all version, each one contain the ``number``
-            and ``published_at`` items.
+            list: List of dictionnaries for all valid releases.
         """
-        def number_format(filename):
-            return filename.replace("-reupload", "").split(
-                "-"
-            )[-1].replace(
-                ".tar.gz",
-                ""
+        environment = environment or {}
+
+        # Init registry of collected releases
+        releases = {}
+
+        for item in payload["files"]:
+            # Extract version and type from filename
+            version, dist_type = self.get_distribution_version(
+                package_name,
+                item["filename"]
             )
 
-        return [
-            {
-                "number": number_format(item["filename"]),
-                "published_at": item["upload-time"],
-            }
-            for item in payload["files"]
-            if item["filename"].endswith(".tar.gz")
-        ]
+            # Filter python requirement against environment if given
+            if (
+                item["requires-python"] and environment.get("python_version")
+            ):
+                python_version = Version(environment.get("python_version"))
+                if not SpecifierSet(item["requires-python"]).contains(python_version):
+                    continue
+
+            # Only store allowed types, not yanked and only the oldest version
+            if (
+                version
+                and dist_type in self.allowed_distribution_formats
+                and not item["yanked"]
+            ):
+                # Ignore pre or dev release
+                if version.is_prerelease or version.is_devrelease:
+                    continue
+
+                published_at = parse_pypi_date(item["upload-time"])
+
+                # Store new version in releases
+                if str(version) not in releases:
+                    releases[str(version)] = published_at
+                # If version is older than stored one, overwrite it in registry
+                elif published_at < releases[str(version)]:
+                    releases[str(version)] = published_at
+                # If version is newer, ignore it
+                elif published_at >= releases[str(version)]:
+                    continue
+
+                yield {
+                    "number": str(version),
+                    "version": version,
+                    "dist_type": dist_type,
+                    "requires_python": item["requires-python"],
+                    "published_at": published_at,
+                }
 
     def get_package_data(self, name):
         """
@@ -256,129 +357,27 @@ class DependenciesAnalyzer(RequirementParser):
         if not name:
             raise AnalyzerError("Package without name can not be requested.")
 
-        # Patch detail to inject released versions
+        # First get the package detail
         output = self.get_cache_or_request(
             name,
             "{}.detail.json".format(name),
             self.endpoint_package_detail,
             "detail",
         )
-        output["versions"] = self.format_releases_payload(
-            self.get_cache_or_request(
+        # Then add released versions into detail data
+        output["versions"] = list(
+            self.format_releases_payload(
                 name,
-                "{}.releases.json".format(name),
-                self.endpoint_releases_detail,
-                "releases",
+                self.get_cache_or_request(
+                    name,
+                    "{}.releases.json".format(name),
+                    self.endpoint_releases_detail,
+                    "releases",
+                )
             )
         )
 
         return output
-
-    def get_package_releases(self, name, data):
-        """
-        Build a list of released versions from API, patched with some values in useful
-        types.
-
-        Arguments:
-            name (string): Parsed package name.
-            data (dict): Dictionnary of package data as retrieved from API.
-
-        Returns:
-            list: List of dictionnary for computed releases sorted ascendant on release
-            number.
-        """
-        versions = []
-
-        # Rebuild the version list to patch some values in useful types
-        for item in data["versions"]:
-            # Enforce real datetime
-            item["published_at"] = parse_pypi_date(item["published_at"])
-
-            # Coerce original number to a Version object if possible
-            try:
-                number = Version(item["number"])
-            except InvalidVersion:
-                msg = (
-                    "Ignored invalid version number '{version}' for package '{name}'"
-                )
-                logger.debug(msg.format(name=name, version=item["number"]))
-                continue
-            else:
-                item["number"] = number
-                versions.append(item)
-
-        return sorted(versions, key=itemgetter("number"))
-
-    def get_latest_specified_release(self, specifiers, releases):
-        """
-        Get the latest release that match given specifiers on given release list.
-
-        Pre releases are always ignored.
-
-        Arguments:
-            specifiers (packaging.SpecifierSet): Version specifiers to match against
-                releases.
-            releases (list): List of dict for releases as built from
-                ``DependenciesAnalyzer.get_package_releases()``.
-
-        Returns:
-            dict: Dictionnary of release data taken from given releases if it matched
-            specifier. Else returns a null value.
-        """
-        release_index = {str(item["number"]): item for item in releases}
-
-        # Get a list of releases matching specifier in ascendant order
-        matched = sorted(
-            specifiers.filter(
-                [str(item["number"]) for item in releases],
-                prereleases=False
-            ),
-        )
-
-        if not matched:
-            return None
-
-        # Last release is the highest
-        return release_index[matched[-1]]
-
-    def get_version_lateness(self, target, versions):
-        """
-        Compute version lateness for a given version target.
-
-        Lateness is only about the versions higher than targeted version and that are
-        not build releases or pre releases.
-
-        Arguments:
-            target (string or packaging.version.Version): The targeted version
-                to check against package released versions. If a string it will be
-                coerced to a ``Version`` object.
-            versions (list): List of dictionnaries (as computed from
-                ``complete_package_informations()``) for all existing release versions.
-
-        Returns:
-            list: A list of tuples for all existing version higher
-                than given target release version. Tuple first item is the version
-                number (as a ``Version`` object), second item is its release publishing
-                datetime and third item is the timedelta from current version to the
-                latest one.
-        """
-        if not isinstance(target, Version):
-            target = Version(target)
-
-        return [
-            (
-                str(item["number"]),
-                item["published_at"],
-                self.now_date - item["published_at"],
-            )
-            for item in versions
-            if (
-                item["number"] > target and
-                item["number"].is_prerelease is False and
-                item["number"].is_postrelease is False and
-                item["number"].is_devrelease is False
-            )
-        ]
 
     def get_package_urls(self, data):
         """
@@ -410,9 +409,100 @@ class DependenciesAnalyzer(RequirementParser):
             "repository": repository_url,
         }
 
+    def get_package_releases(self, name, data):
+        """
+        Build a list of released versions from API, patched with some values in useful
+        types.
+
+        TODO: This is probably to merge with 'format_releases_payload' which should
+        already coerce to Version and then apply sorting.
+
+        Arguments:
+            name (string): Parsed package name.
+            data (dict): Dictionnary of package data as retrieved from API.
+
+        Returns:
+            list: List of dictionnary for computed releases sorted ascendant on release
+            number.
+        """
+        return sorted(data["versions"], key=itemgetter("version"))
+
+    def get_latest_specified_release(self, specifiers, releases):
+        """
+        Get the latest release that match given specifiers on given release list.
+
+        Pre releases are always ignored.
+
+        Arguments:
+            specifiers (packaging.SpecifierSet): Version specifiers to match against
+                releases.
+            releases (list): List of dict for releases as built from
+                ``DependenciesAnalyzer.get_package_releases()``.
+
+        Returns:
+            dict: Dictionnary of release data taken from given releases if it matched
+            specifier. Else returns a null value.
+        """
+        release_index = {str(item["version"]): item for item in releases}
+
+        # Get a list of releases matching specifier in ascendant order
+        matched = sorted(
+            specifiers.filter(
+                [str(item["version"]) for item in releases],
+                prereleases=False
+            ),
+        )
+
+        if not matched:
+            return None
+
+        # Last release is the highest
+        return release_index[matched[-1]]
+
+    def get_version_lateness(self, target, versions):
+        """
+        Compute version lateness for a given version target.
+
+        Lateness is only about the versions higher than targeted version and that are
+        not build releases or pre releases.
+
+        Arguments:
+            target (string or packaging.version.Version): The targeted version
+                to check against package released versions. If a string it will be
+                coerced to a ``Version`` object.
+            versions (list): List of dictionnaries (as computed from
+                ``complete_package_informations()``) for all existing release versions.
+
+        Returns:
+            list: A list of tuples for all existing version higher
+                than given target release version. Tuple first item is the version
+                number (as a ``Version`` object), second item is its release publishing
+                datetime and third item is the timedelta from current version to the
+                latest one.
+        """
+        # NOTE: This may not be useful anymore since release are well coerced to
+        # Version() when collected
+        if not isinstance(target, Version):
+            target = Version(target)
+
+        return [
+            (
+                str(item["version"]),
+                item["published_at"],
+                self.now_date - item["published_at"],
+            )
+            for item in versions
+            if (
+                item["version"] > target and
+                item["version"].is_prerelease is False and
+                item["version"].is_postrelease is False and
+                item["version"].is_devrelease is False
+            )
+        ]
+
     def complete_package_informations(self, requirement):
         """
-        Compute and set informations on a ``PackageRequirement`` object.
+        Set scrapped informations for a ``PackageRequirement`` object.
 
         Commonly, PackageRequirement object given to this method comes from
         ``RequirementParser.parse_requirements()`` which only care about parsing
@@ -434,10 +524,8 @@ class DependenciesAnalyzer(RequirementParser):
             requirement.status = "analyzed"
             requirement.pypi_url = urls["package"]
             requirement.repository_url = urls["repository"]
-            requirement.highest_version = Version(data["info"]["version"])
 
-            # Once numbers have been coerced they can be used to reorder versions
-            # properly on number
+            # Get all elligible releases
             versions = self.get_package_releases(requirement.name, data)
 
             if requirement.specifier:
@@ -448,16 +536,17 @@ class DependenciesAnalyzer(RequirementParser):
                 )
 
                 if resolved:
-                    requirement.resolved_version = resolved["number"]
+                    requirement.resolved_version = resolved["version"]
                     requirement.resolved_published = resolved["published_at"]
                     requirement.resolved_delta = (
                         self.now_date - resolved["published_at"]
                     )
 
-            # Highest released version
+            # Highest (by version) release
+            requirement.highest_version = versions[-1]["version"]
             requirement.highest_published = versions[-1]["published_at"]
             requirement.highest_delta = (
-                self.now_date - versions[-1]["published_at"]
+                self.now_date - requirement.highest_published
             )
 
             # Compute version lateness if a version has been given

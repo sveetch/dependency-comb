@@ -9,6 +9,7 @@
 .. _colorlog: https://pypi.org/project/colorlog/
 .. _rich: https://rich.readthedocs.io/
 .. _rich-click: https://github.com/ewels/rich-click
+.. _pypi-simple: https://github.com/jwodder/pypi-simple
 
 
 ===============
@@ -29,14 +30,15 @@ Dependencies
 ************
 
 * `Python`_>=3.8;
-* `Click`_>=8.0;
-* `requests`_>=2.32.3;
+* `click`_>=8.0;
+* `colorlog`_>=6.8.2;
 * `humanize`_>=4.9.0;
 * `packaging`_>=24.0;
-* `tabulate`_>=0.9.0;
-* `colorlog`_>=6.8.2;
+* `requests`_>=2.32.3;
 * `rich`_>=13.6.0 (optional);
 * `rich-click`_>=1.9.9 (optional);
+* `tabulate`_>=0.9.0;
+* `pypi-simple`_>=1.7.0;
 
 
 Links
