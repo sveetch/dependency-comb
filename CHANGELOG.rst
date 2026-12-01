@@ -31,6 +31,8 @@ Development
 * Fixed analyzer to correctly parse release distribution filename used to get release
   version and date. The previous parser was too naive and leaded to wrong versions and
   invalid report results, now we use an utility function from ``pypi-simple``;
+* Changed ``RequirementParser.parse_requirements()`` to automatically resolve basepath
+  if not given but path was given.
 
 
 Version 0.5.1 - 2026/11/06

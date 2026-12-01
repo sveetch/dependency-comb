@@ -246,11 +246,12 @@ class RequirementParser:
             content (string or Path): Content to load. Either a string for a content
                 to parse or a Path object to open and read as a content to parse. If
                 it is a string, the ``path`` argument should be given with the source
-                path as it is used to avoid circular reference.
+                path as it is used to avoid circular reference if there are included
+                requirements.
 
         Keyword Arguments:
             path (Path): Source content file path. If ``content`` was a Path object,
-                this argument value is not used.
+                this argument value is ignored and content path is adopted instead.
             environment (dict): Environment variables as defined from
                 `PEP 508 <https://peps.python.org/pep-0508/>` to use for marker
                 evaluations on parsed requirement items.
@@ -260,16 +261,21 @@ class RequirementParser:
                 it as an unsupported argument.
 
         Returns:
-            list: List of PackageRequirement objects for all involved requirements.
+            tuple: The resolved basepath and a list of PackageRequirement objects for
+            all parsed requirements.
         """
         if isinstance(content, Path):
             path = content
             content = path.read_text()
 
+        if path and not basepath:
+            basepath = path.parent
+            print("🎨 auto computed basepath:", basepath)
+
         # Reset registry
         self.package_registry = {}
 
-        return self.parse_recursive_lines(
+        return basepath, self.parse_recursive_lines(
             content,
             breadcrumbs=[path] if path else [],
             environment=environment,

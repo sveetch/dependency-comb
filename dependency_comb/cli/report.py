@@ -92,10 +92,11 @@ from .. import __pkgname__
     required=False,
     metavar="FILEPATH",
     help=(
-        "A JSON file for some environment variables to give to analyzer. This will be "
+        "A JSON file for environment variables to give to analyzer. This will be "
         "used to resolve specifier markers. If analyzer does not receive any "
         "environment variable all specifier markers are ignored (so its requirement "
-        "is always considered valid)."
+        "is always considered valid). These variables correspond to available Markers "
+        "as defined in PEP 508: https://peps.python.org/pep-0508/"
     ),
     show_default=True,
 )

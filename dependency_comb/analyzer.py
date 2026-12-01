@@ -603,7 +603,7 @@ class DependenciesAnalyzer(RequirementParser):
         """
         environment = environment or {}
 
-        parsed_requirements = self.parse_requirements(
+        resolved_basepath, parsed_requirements = self.parse_requirements(
             requirements,
             path=path,
             environment=environment,

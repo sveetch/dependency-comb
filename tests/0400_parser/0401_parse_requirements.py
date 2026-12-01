@@ -15,11 +15,14 @@ def test_from_file(settings):
     Parser should be able to parse requirements with valid Pip syntax from a file then
     return requirements objects.
     """
-    sample_source = settings.fixtures_path / "requirements/complete.txt"
+    sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
     parser = RequirementParser()
 
-    results = parser.parse_requirements(sample_source, basepath=settings.fixtures_path)
+    basepath, results = parser.parse_requirements(
+        sample_source,
+        basepath=settings.requirements_path
+    )
 
     # Turn data to JSON to stringify some objects and then load it as Python object to
     # make assert
@@ -34,24 +37,18 @@ def test_from_file_without_basepath(settings):
     Parser should be able to parse requirements with valid Pip syntax from a file
     without basepath then return requirements objects.
     """
-    sample_source = settings.fixtures_path / "requirements/complete.txt"
+    sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
     parser = RequirementParser()
 
-    # NOTE: Patch 'origin' field as an absolute path
-    expected_absolute = []
-    for item in json.loads(expected.read_text()):
-        item["origin"] = str(settings.fixtures_path / item["origin"])
-        expected_absolute.append(item)
-
-    results = parser.parse_requirements(sample_source, basepath=None)
+    basepath, results = parser.parse_requirements(sample_source)
 
     # Turn data to JSON to stringify some objects and then load it as Python object to
     # make assert
     serialized = json.loads(
         json.dumps(results, indent=4, cls=ExtendedJsonEncoder)
     )
-    assert serialized == expected_absolute
+    assert serialized == json.loads(expected.read_text())
 
 
 def test_from_string(settings):
@@ -59,7 +56,7 @@ def test_from_string(settings):
     Parser should be able to parse requirements with valid Pip syntax from a string
     then return requirements objects.
     """
-    sample_source = settings.fixtures_path / "requirements/complete.txt"
+    sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
     parser = RequirementParser()
 
@@ -69,7 +66,7 @@ def test_from_string(settings):
         item["origin"] = None
         expected_no_basepath.append(item)
 
-    results = parser.parse_requirements(sample_source.read_text())
+    basepath, results = parser.parse_requirements(sample_source.read_text())
 
     # Turn data to JSON to stringify some objects and then load it as Python object to
     # make assert
@@ -92,7 +89,7 @@ def test_markers(settings):
     )
     parser = RequirementParser()
 
-    results = parser.parse_requirements(sample_source, environment={
+    basepath, results = parser.parse_requirements(sample_source, environment={
         "python_version": "3.0",
         "os_name": "linux",
     })
@@ -132,7 +129,7 @@ def test_includes(settings):
     sample_source = settings.fixtures_path / "nested_requirements/base.txt"
     parser = RequirementParser()
 
-    results = parser.parse_requirements(
+    basepath, results = parser.parse_requirements(
         sample_source.read_text(),
         basepath=settings.fixtures_path / "nested_requirements",
     )
@@ -221,7 +218,7 @@ def test_include_path_outside_basepath(settings, tmp_path):
     leaf_path.write_text("urllib3\ndjango")
 
     # Start to parse base requirements
-    results = parser.parse_requirements(
+    basepath, results = parser.parse_requirements(
         base_path,
         path=base_path,
         basepath=base_path.parent
@@ -345,7 +342,7 @@ def test_parse_duplicates(settings, lines, expected):
     occurence may be updated from duplicates specifiers.
     """
     parser = RequirementParser()
-    requirements = parser.parse_requirements("\n".join(lines))
+    basepath, requirements = parser.parse_requirements("\n".join(lines))
     results = [(v.name, str(v.specifier), v.status) for v in requirements]
     assert results == expected
 

@@ -41,6 +41,9 @@ class FixturesSettingsTestMixin(object):
         self.apicache_dir = "api_cache"
         self.apicache_path = self.fixtures_path / self.apicache_dir
 
+        self.requirements_dir = "requirements"
+        self.requirements_path = self.fixtures_path / self.requirements_dir
+
     def format(self, content):
         """
         Format given string to include some values related to this application.
