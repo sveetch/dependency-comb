@@ -18,6 +18,9 @@ class RequirementParser:
     .. Note::
         Multiline for a requirement directive is not supported.
     """
+    def __init__(self, *args, **kwargs):
+        self.package_registry = {}
+
     def get_inclusion_path(self, line, basepath):
         """
         Find the requirement file to include its content from an inclusion directive.
@@ -263,11 +266,7 @@ class RequirementParser:
             path = content
             content = path.read_text()
 
-        # Open a new registry where to store accepted packages with their specifier
-        # that is used to avoid duplicate and conflicts
-        # TODO: Calling 'parse_recursive_lines' directly will cause AttributeError
-        # Set it first in __init__, keep resetting it here, documentate this behavior
-        # and make analyzer __init__ to user super() in preambule
+        # Reset registry
         self.package_registry = {}
 
         return self.parse_recursive_lines(

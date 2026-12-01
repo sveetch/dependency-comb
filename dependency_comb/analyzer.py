@@ -76,6 +76,8 @@ class DependenciesAnalyzer(RequirementParser):
 
     def __init__(self, cachedir=None, api_pause=1, api_timeout=None, api_chunk=None,
                  now_date=None, allowed_distribution_formats=None, ignores=None):
+        super().__init__()
+
         self.cachedir = cachedir
         self.api_chunk = api_chunk or 10
         self.api_pause = api_pause
@@ -268,15 +270,18 @@ class DependenciesAnalyzer(RequirementParser):
         """
         Format package release response payload to an useful one.
 
-        We only store the oldest distribution for the same release version, newest
-        distributions are forgotten.
+        Found releases are filtered on the following :
 
-        .. Note::
-            Release item from API does not include a distinct value for its version so
-            we need to parse the distribution filename.
-
-        TODO:
-        * Documentate all these behaviors
+        * If ``python_version`` is given in environment and release define a
+          ``requires-python`` value, the first must be allowed by the latter;
+        * Yanked releases are ignored;
+        * Distribution format must be allowed in attribute
+          ``DependenciesAnalyzerallowed_distribution_formats`` else the release is
+          ignored;
+        * Pre releases and development releases are ignored;
+        * If a release has a version that has already be stored from a previous
+          analyzed release, only the oldest release is keeped, there cannot be multiple
+          release for a same version;
 
         Arguments:
             package_name (string):
@@ -287,7 +292,17 @@ class DependenciesAnalyzer(RequirementParser):
             environment (dict):
 
         Returns:
-            list: List of dictionnaries for all valid releases.
+            iterator: Iterate the releases that passed through filters. Each release
+            is a dict like: ::
+
+                {
+                    "number": str,
+                    "version": Version,
+                    "dist_type": str,
+                    "requires_python": str,
+                    "published_at": Datetime,
+                }
+
         """
         environment = environment or {}
 
