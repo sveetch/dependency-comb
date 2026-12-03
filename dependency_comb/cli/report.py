@@ -183,7 +183,7 @@ def report_command(*args, **parameters):
     try:
         output_formatted_content(
             format_name,
-            [pkg.serialize() for pkg in packages],
+            packages,
             destination=destination,
             statistics=analyzer.statistics,
             with_failures=with_failures,

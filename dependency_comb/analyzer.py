@@ -599,7 +599,9 @@ class DependenciesAnalyzer(RequirementParser):
                 inclusions (directive ``-r foo.txt``) from requirements file.
 
         Returns:
-            iterator: Iterator of PackageRequirement objects for given requirements.
+            iterator: Iterator of PackageRequirement objects computed for given
+            requirements. Once iterator has been consumed, some statistics will be
+            available in ``DependenciesAnalyzer.statistics`` attribute.
         """
         environment = environment or {}
 

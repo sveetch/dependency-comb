@@ -74,20 +74,20 @@ class BaseFormatter:
                 ``resolved_version`` is empty, the version label will just be
                 ``Latest`` and resolved delta will be null.
         """
-        if not item["resolved_version"]:
+        if not item.resolved_version:
             return "Latest", None
 
-        resolved_age = humanize.naturaldelta(item["resolved_delta"])
-        return item["resolved_version"], resolved_age.capitalize()
+        resolved_age = humanize.naturaldelta(item.resolved_delta)
+        return item.resolved_version, resolved_age.capitalize()
 
     def build_analyzed_table(self, items):
         """
         Build the information table for properly analyzed requirements.
 
         Arguments:
-            items (list): List of requirement dict as returned from Analyzer. Only
-                items with status ``analyzed`` are processed here and all other status
-                items are ignored.
+            items (list): List of PackageRequirement objects as returned from Analyzer.
+                Only items with status ``analyzed`` are processed here and all other
+                status items are ignored.
 
         Returns:
             list: A list of dictionnaries for each processed items.
@@ -95,7 +95,7 @@ class BaseFormatter:
         rows = []
 
         for i, item in enumerate(items, start=1):
-            lateness = len(item["lateness"]) if item["lateness"] else "-"
+            lateness = len(item.lateness) if item.lateness else "-"
 
             label, age = self.get_required_release(item)
             if age:
@@ -105,24 +105,24 @@ class BaseFormatter:
 
             # Compute latest release label including humanized delta from current to
             # latest date
-            latest_activity = humanize.naturaldelta(item["highest_delta"])
+            latest_activity = humanize.naturaldelta(item.highest_delta)
             latest_release = "{} - {} ago".format(
-                item["highest_version"],
+                item.highest_version,
                 latest_activity.capitalize(),
             )
 
             # Append column data to the requirement row
             rows.append({
                 "key": i,
-                "name": item["name"],
+                "name": item.name,
                 "lateness": lateness,
                 "resolved_version": resolved_version,
                 "latest_release": latest_release,
                 "latest_activity": latest_activity,
                 "release_label": label,
                 "release_age": age,
-                "lineno": item["lineno"],
-                "origin": item["origin"],
+                "lineno": item.lineno,
+                "origin": item.origin,
             })
 
         return rows
@@ -130,17 +130,24 @@ class BaseFormatter:
     def build_duplicates_table(self, items):
         """
         Build a table of duplicated items
+
+        Arguments:
+            items (list): List of PackageRequirement objects as returned from Analyzer
+            and already filtered to only include duplicates.
+
+        Returns:
+            list: A list of dictionnaries for each processed items.
         """
         rows = []
 
         for i, item in enumerate(items, start=1):
             rows.append({
                 "key": i,
-                "name": item["name"],
-                "source": item["source"],
-                "specifier": item["specifier"],
-                "lineno": item["lineno"],
-                "origin": item["origin"],
+                "name": item.name,
+                "source": item.source,
+                "specifier": item.specifier,
+                "lineno": item.lineno,
+                "origin": item.origin,
             })
 
         return rows
@@ -154,8 +161,8 @@ class BaseFormatter:
         a string of +80 characters will be cut to 80.
 
         Arguments:
-            items (list): List of requirement (dict) as returned from Analyzer and
-            already filtered to only include failures.
+            items (list): List of PackageRequirement objects as returned from Analyzer
+            and already filtered to only include failures.
 
         Returns:
             list: A list of dictionnaries for each processed items. Dict items
@@ -167,19 +174,19 @@ class BaseFormatter:
         default_label = STATUS_LABELS["unknown"]
 
         for i, item in enumerate(items, start=1):
-            status = item["status"]
+            status = item.status
 
             resume = STATUS_LABELS.get(status, default_label)
             if status == "invalid":
-                resume += ": {}".format(item["parsing_error"])
+                resume += ": {}".format(item.parsing_error)
 
             rows.append({
                 "key": i,
-                "source": wrapper.fill(item["source"]),
+                "source": wrapper.fill(item.source),
                 "status": status,
                 "resume": wrapper.fill(resume),
-                "lineno": item["lineno"],
-                "origin": item["origin"],
+                "lineno": item.lineno,
+                "origin": item.origin,
             })
 
         return rows
@@ -199,36 +206,36 @@ class BaseFormatter:
         Return:
             namedtuple: With items analyzed, duplicated and failed. Alls are lists.
         """
-        # NOTE: This is not efficient as it could be since we iterate again the same
-        # list for each kind of table
-        results = BuiltResults(
-            analyzed=self.build_analyzed_table(
-                [v for v in content if v["status"] == "analyzed"]
-            ),
+        analyzed = []
+        duplicated = []
+        failed = []
+
+        for v in content:
+            if v.status == "analyzed":
+                analyzed.append(v)
+            elif v.status == "duplicated":
+                if with_duplicates:
+                    duplicated.append(v)
+            else:
+                if with_failures:
+                    failed.append(v)
+
+        if not analyzed and not failed:
+            raise FormatterEmptyContentError("There was no data to format.")
+
+        return BuiltResults(
+            analyzed=self.build_analyzed_table(analyzed),
             duplicated=(
                 []
                 if with_duplicates is False
-                else self.build_duplicates_table(
-                    [v for v in content if v["status"] == "duplicated"]
-                )
+                else self.build_duplicates_table(duplicated)
             ),
             failed=(
                 []
                 if with_failures is False
-                else self.build_errors_table(
-                    [
-                        v
-                        for v in content
-                        if v["status"] not in ("analyzed", "duplicated")
-                    ]
-                )
-            )
+                else self.build_errors_table(failed)
+            ),
         )
-
-        if not results.analyzed and not results.failed:
-            raise FormatterEmptyContentError("There was no data to format.")
-
-        return results
 
     def print(self, content, with_failures=True, with_duplicates=True,
               **kwargs):

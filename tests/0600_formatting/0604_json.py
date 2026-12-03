@@ -22,7 +22,7 @@ def test_print_all(settings, complete_analyze):  # noqa: F811
 
     formatter = JSONFormatter(printer=receiver)
     formatter.print(
-        [pkg.serialize() for pkg in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=True,
         with_duplicates=True,
     )
@@ -46,7 +46,7 @@ def test_print_without_failures(settings, complete_analyze):  # noqa: F811
 
     formatter = JSONFormatter(printer=receiver)
     formatter.print(
-        [pkg.serialize() for pkg in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=False,
         with_duplicates=True,
     )
@@ -70,7 +70,7 @@ def test_print_without_duplicates(settings, complete_analyze):  # noqa: F811
 
     formatter = JSONFormatter(printer=receiver)
     formatter.print(
-        [pkg.serialize() for pkg in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=True,
         with_duplicates=False,
     )
@@ -88,7 +88,7 @@ def test_write_all(settings, complete_analyze, tmp_path):  # noqa: F811
 
     formatter = JSONFormatter()
     formatter.write(
-        [pkg.serialize() for pkg in complete_analyze.packages],
+        complete_analyze.packages,
         destination=destination,
         with_failures=True,
         with_duplicates=True,

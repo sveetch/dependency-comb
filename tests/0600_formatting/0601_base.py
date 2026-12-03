@@ -12,63 +12,6 @@ from dependency_comb.exceptions import FormatterEmptyContentError
 from dependency_comb.formatting import BaseFormatter
 
 
-@pytest.mark.skip("Loading content from a file is deprecated")
-def test_open_content_from_filepath(settings):
-    """
-    Base formatter is able to open analyze from a file path and returns deserialized
-    JSON to Python data.
-
-    DEPRECATED: We still have to remove its usage from code and tests
-    """
-    analyze = settings.fixtures_path / "analyzes/basic.json"
-    formatter = BaseFormatter()
-
-    content = formatter.open_content(analyze)
-    assert len(content) == 8
-    assert [v["source"] for v in content] == [
-        "django>=1.11,<1.12",
-        "Pillow>=3.1.1 # With useless comment",
-        "djangorestframework",
-        "django-admin-shortcuts==1.2.6",
-        "requests [security] >= 2.8.1, == 2.8.* ; python_version < \"2.7\"",
-        "urllib3 @ https://github.com/urllib3/urllib3/archive/refs/tags/1.26.8.zip",
-        "./downloads/numpy-1.9.2-cp34-none-win32.whl",
-        (
-            "http://wxpython.org/Phoenix/snapshot-builds/wxPython_Phoenix-3.0.3."
-            "dev1820+49a8884-cp34-none-win_amd64.whl"
-        ),
-    ]
-
-
-@pytest.mark.skip("Loading content from a string is deprecated")
-def test_open_content_from_string(settings):
-    """
-    Base formatter is able to open analyze from a string and returns deserialized JSON
-    to Python data.
-
-    DEPRECATED: We still have to remove its usage from code and tests
-    """
-    analyze = settings.fixtures_path / "analyzes/basic.json"
-
-    formatter = BaseFormatter()
-    content = formatter.open_content(analyze.read_text())
-
-    assert len(content) == 8
-    assert [v["source"] for v in content] == [
-        "django>=1.11,<1.12",
-        "Pillow>=3.1.1 # With useless comment",
-        "djangorestframework",
-        "django-admin-shortcuts==1.2.6",
-        "requests [security] >= 2.8.1, == 2.8.* ; python_version < \"2.7\"",
-        "urllib3 @ https://github.com/urllib3/urllib3/archive/refs/tags/1.26.8.zip",
-        "./downloads/numpy-1.9.2-cp34-none-win32.whl",
-        (
-            "http://wxpython.org/Phoenix/snapshot-builds/wxPython_Phoenix-3.0.3."
-            "dev1820+49a8884-cp34-none-win_amd64.whl"
-        ),
-    ]
-
-
 @freeze_time("2024-07-25 10:00:00")
 def test_build_analyzed_table(minimal_analyze):  # noqa: F811
     """
@@ -77,7 +20,7 @@ def test_build_analyzed_table(minimal_analyze):  # noqa: F811
     formatter = BaseFormatter()
 
     output = formatter.build_analyzed_table([
-        v.serialize()
+        v
         for v in minimal_analyze.packages
         if v.status == "analyzed"
     ])
@@ -105,7 +48,7 @@ def test_build_duplicates_table(complete_analyze):  # noqa: F811
     formatter = BaseFormatter()
 
     output = formatter.build_duplicates_table([
-        v.serialize()
+        v
         for v in complete_analyze.packages
         if v.status == "duplicated"
     ])
@@ -137,7 +80,7 @@ def test_build_errors_table(complete_analyze):  # noqa: F811
     formatter = BaseFormatter()
 
     output = formatter.build_errors_table([
-        v.serialize()
+        v
         for v in complete_analyze.packages
         if v.status not in ("analyzed", "duplicated")
     ])
@@ -237,7 +180,7 @@ def test_build(complete_analyze, analyzed, duplicated, failed,  # noqa: F811
     formatter = BaseFormatter()
 
     results = formatter.build(
-        [pkg.serialize() for pkg in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=with_failures,
         with_duplicates=with_duplicates
     )
@@ -270,7 +213,7 @@ def test_print_all(minimal_analyze):  # noqa: F811
 
     formatter = BaseFormatter(printer=receiver)
     formatter.print(
-        [v.serialize() for v in minimal_analyze.packages],
+        minimal_analyze.packages,
         with_failures=True,
         with_duplicates=True,
     )
@@ -317,7 +260,7 @@ def test_write_all(minimal_analyze, tmp_path):  # noqa: F811
 
     formatter = BaseFormatter()
     formatter.write(
-        [v.serialize() for v in minimal_analyze.packages],
+        minimal_analyze.packages,
         destination,
         with_failures=True,
         with_duplicates=True,

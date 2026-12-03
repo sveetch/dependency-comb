@@ -56,7 +56,7 @@ def analyze_builder(settings, filename):
     All requirement items will have an origin.
 
     Returns:
-        namedtuple: A nametuple including analyzer 'packages' and 'statistics'.
+        namedtuple: A nametuple including analyzed packages and analyze statistics.
     """
     analyzer = DependenciesAnalyzer(cachedir=settings.apicache_path)
 

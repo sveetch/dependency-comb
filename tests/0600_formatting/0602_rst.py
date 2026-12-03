@@ -3,6 +3,7 @@ from freezegun import freeze_time
 from tests.utils import complete_analyze  # noqa: F401
 
 from dependency_comb.formatting import RestructuredTextFormatter
+from dependency_comb.models.package import PackageRequirement
 
 
 def test_build_errors_table():
@@ -12,36 +13,11 @@ def test_build_errors_table():
     NOTE: We use some custom samples to ensure long string are managed well.
     """
     formatter = RestructuredTextFormatter()
+
     output = formatter.build_errors_table([
-        {
-            "marker": None,
-            "source": "./downloads/numpy-1.9.2-cp34-none-win32.whl",
-            "specifier": None,
-            "status": "unsupported-localpath",
-            "parsing_error": None,
-            "lineno": 4,
-            "origin": None,
-        },
-        {
-            "marker": None,
-            "source": "-~@àlà",
-            "specifier": None,
-            "status": "invalid",
-            "parsing_error": (
-                "This could be an exception error title without the long traceback"
-            ),
-            "lineno": 5,
-            "origin": None,
-        },
-        {
-            "marker": None,
-            "source": "nope",
-            "specifier": None,
-            "status": "unknown",
-            "parsing_error": None,
-            "lineno": 6,
-            "origin": None,
-        },
+        PackageRequirement("./downloads/numpy-1.9.2-cp34-none-win32.whl"),
+        PackageRequirement("-z foo"),
+        PackageRequirement("~@àlà"),
     ])
 
     # Used to rebuild table when payload or formatter have changed behaviors
@@ -53,18 +29,19 @@ def test_build_errors_table():
     assert output == (
         """\n"""  # noqa: E501
         """Failures\n"""  # noqa: E501
-        """********\n\n"""  # noqa: E501
-        """+-----+------------+------------------------------------+-----------------------+----------------------------------------+\n"""  # noqa: E501
-        """| #   | Origin     | Source                             | Status                | Resume                                 |\n"""  # noqa: E501
-        """+=====+============+====================================+=======================+========================================+\n"""  # noqa: E501
-        """| 1   | <string>:4 | ./downloads/numpy-1.9.2-cp34-none- | unsupported-localpath | Local package is not supported         |\n"""  # noqa: E501
-        """|     |            | win32.whl                          |                       |                                        |\n"""  # noqa: E501
-        """+-----+------------+------------------------------------+-----------------------+----------------------------------------+\n"""  # noqa: E501
-        """| 2   | <string>:5 | -~@àlà                             | invalid               | Invalid syntax: This could be an       |\n"""  # noqa: E501
-        """|     |            |                                    |                       | exception error title without the long |\n"""  # noqa: E501
-        """+-----+------------+------------------------------------+-----------------------+----------------------------------------+\n"""  # noqa: E501
-        """| 3   | <string>:6 | nope                               | unknown               | Unexpected failure                     |\n"""  # noqa: E501
-        """+-----+------------+------------------------------------+-----------------------+----------------------------------------+"""  # noqa: E501
+        """********\n"""  # noqa: E501
+        """\n"""  # noqa: E501
+        """+-----+------------+------------------------------------+-----------------------+------------------------------------------+\n"""  # noqa: E501
+        """| #   | Origin     | Source                             | Status                | Resume                                   |\n"""  # noqa: E501
+        """+=====+============+====================================+=======================+==========================================+\n"""  # noqa: E501
+        """| 1   | <string>:0 | ./downloads/numpy-1.9.2-cp34-none- | unsupported-localpath | Local package is not supported           |\n"""  # noqa: E501
+        """|     |            | win32.whl                          |                       |                                          |\n"""  # noqa: E501
+        """+-----+------------+------------------------------------+-----------------------+------------------------------------------+\n"""  # noqa: E501
+        """| 2   | <string>:0 | -z foo                             | unsupported-argument  | Unsupported Pip argument                 |\n"""  # noqa: E501
+        """+-----+------------+------------------------------------+-----------------------+------------------------------------------+\n"""  # noqa: E501
+        """| 3   | <string>:0 | ~@àlà                              | invalid               | Invalid syntax: Expected package name at |\n"""  # noqa: E501
+        """|     |            |                                    |                       | the start of dependency specifier        |\n"""  # noqa: E501
+        """+-----+------------+------------------------------------+-----------------------+------------------------------------------+"""  # noqa: E501
     )
 
 
@@ -84,7 +61,7 @@ def test_print_all(settings, complete_analyze):  # noqa: F811
     formatter = RestructuredTextFormatter(printer=receiver)
 
     formatter.print(
-        [v.serialize() for v in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=True,
         with_duplicates=True,
     )
@@ -107,7 +84,7 @@ def test_print_without_failures(settings, complete_analyze):  # noqa: F811
 
     formatter = RestructuredTextFormatter(printer=receiver)
     formatter.print(
-        [v.serialize() for v in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=False,
         with_duplicates=True,
     )
@@ -131,7 +108,7 @@ def test_print_without_duplicates(settings, complete_analyze):  # noqa: F811
 
     formatter = RestructuredTextFormatter(printer=receiver)
     formatter.print(
-        [v.serialize() for v in complete_analyze.packages],
+        complete_analyze.packages,
         with_failures=True,
         with_duplicates=False,
     )
@@ -150,7 +127,7 @@ def test_write_all(settings, complete_analyze, tmp_path):  # noqa: F811
 
     formatter = RestructuredTextFormatter()
     formatter.write(
-        [v.serialize() for v in complete_analyze.packages],
+        complete_analyze.packages,
         destination=destination,
         with_failures=True,
         with_duplicates=True,

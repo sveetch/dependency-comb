@@ -270,7 +270,6 @@ class RequirementParser:
 
         if path and not basepath:
             basepath = path.parent
-            print("🎨 auto computed basepath:", basepath)
 
         # Reset registry
         self.package_registry = {}
