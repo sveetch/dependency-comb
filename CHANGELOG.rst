@@ -3,8 +3,8 @@
 Changelog
 =========
 
-Development
-***********
+Version 0.6.0 - 2026/12/04
+**************************
 
 * Time delta period between a date and current date is no longer computed from
   formatter. Analyzer is doing it and set value into new attributes 'xxx_delta';
@@ -33,6 +33,10 @@ Development
   invalid report results, now we use an utility function from ``pypi-simple``;
 * Changed ``RequirementParser.parse_requirements()`` to automatically resolve basepath
   if not given but path was given.
+
+Known issues:
+
+* Test suites are failing with Tox because of issue https://github.com/sveetch/dependency-comb/issues/12
 
 
 Version 0.5.1 - 2026/11/06
