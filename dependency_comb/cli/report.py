@@ -48,15 +48,17 @@ from .. import __pkgname__
     type=click.Path(
         file_okay=True, dir_okay=False, resolve_path=False, path_type=Path,
     ),
+    show_default=True,
     help=(
-        "File path destination where to write serialized JSON manifest. If not given "
-        "the JSON will be sent to standard output."
+        "File path destination where to write report content. If not given "
+        "the content will be sent to standard output."
     ),
 )
 @click.option(
     "--chunk",
     type=click.INT,
     default=20,
+    show_default=True,
     help=(
         "Amount of requirements to process in a chunk. If zero, it means every "
         "requirements are processed in a single job without no pause."
@@ -66,6 +68,7 @@ from .. import __pkgname__
     "--pause",
     type=click.INT,
     default=1,
+    show_default=True,
     help=(
         "The time in second to pause before each chunk. If zero "
         "it means no pause. Prefer to disable chunk if you don't want any pause."
@@ -75,6 +78,7 @@ from .. import __pkgname__
     "--timeout",
     type=click.INT,
     default=15,
+    show_default=True,
     help=(
         "Timeout in seconds for API requests. Set it to 0 to disable timeout."
     ),
@@ -92,7 +96,7 @@ from .. import __pkgname__
     required=False,
     metavar="FILEPATH",
     help=(
-        "A JSON file for environment variables to give to analyzer. This will be "
+        "A JSON file for environment variables to consider. This will be "
         "used to resolve specifier markers. If analyzer does not receive any "
         "environment variable all specifier markers are ignored (so its requirement "
         "is always considered valid). These variables correspond to available Markers "
@@ -105,7 +109,8 @@ from .. import __pkgname__
     is_flag=True,
     default=True,
     help=(
-        "Include requirement analyze failures in a different table."
+        "Include requirement analyze failures in a different table. "
+        "[default: enabled]"
     ),
 )
 @click.option(
@@ -113,7 +118,8 @@ from .. import __pkgname__
     is_flag=True,
     default=True,
     help=(
-        "Include requirement analyze duplicates in a different table."
+        "Include requirement analyze duplicates in a different table. "
+        "[default: enabled]"
     ),
 )
 @click.pass_context
@@ -124,7 +130,7 @@ def report_command(*args, **parameters):
     \b
     The SOURCE argument is either:
 
-    * A file to parse;
+    * A Requirement file to parse;
 
     * A character '-' that would mean to read source from standard input;
     """

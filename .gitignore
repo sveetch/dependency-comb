@@ -30,6 +30,8 @@ coverage.xml
 .~lock*
 librariesio-key.txt
 /samples_requirements/
+/caches/
+TODO.rst
 
 # Swap files
 *.sw[po]

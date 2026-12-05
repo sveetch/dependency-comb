@@ -500,6 +500,8 @@ class DependenciesAnalyzer(RequirementParser):
         if not isinstance(target, Version):
             target = Version(target)
 
+        # TODO: is_*** attribute conditions may be useless since
+        # 'format_releases_payload()' should already have excluded them.
         return [
             (
                 str(item["version"]),

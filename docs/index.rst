@@ -9,6 +9,8 @@ Contents
 
    install.rst
    overview.rst
+   parse.rst
+   analyze.rst
    formatters.rst
    cli.rst
    references/index.rst

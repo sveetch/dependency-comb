@@ -3,6 +3,12 @@
 Changelog
 =========
 
+Development
+***********
+
+* Update documentation for better structure and more explanations;
+
+
 Version 0.6.0 - 2026/12/04
 **************************
 
