@@ -8,6 +8,7 @@ from packaging.requirements import InvalidRequirement, SpecifierSet, Requirement
 from packaging.version import Version
 
 from .mixins.export import ExportMixin
+from ..utils.humanizer import timesince
 
 
 STATUS_LABELS = {
@@ -98,12 +99,13 @@ class PackageRequirement(ExportMixin):
             source.
         repository_url (string): Possible repository URL collected from API after the
             parsed source.
+        processed_on (datetime.timedelta): Datetime when this object has been created.
+            Commonly this will be set from parser/analyzer and the same for all objects
+            from the same process. If empty it will be set with ``datetime.now()``.
         highest_published (datetime.datetime): Date of the highest release version
             available on Pypi.
         highest_version (packaging.version.Version): Collected highest release version
             available on Pypi.
-        highest_delta (datetime.timedelta): Time period between current date and
-            ``highest_published``.
         lateness (list): List of tuples of version string and datetime for each
             released version that are higher than the resolved version. This means all
             available package versions that could be upgraded to.
@@ -113,8 +115,6 @@ class PackageRequirement(ExportMixin):
             Internally a null value is assumed the requirement can use the latest
             version and so there is no lateness to compute.
         resolved_published (datetime.datetime): Date of the resolved release.
-        resolved_delta (datetime.timedelta): Time period between current date and
-            ``resolved_published``.
         specifier (packaging.requirements.SpecifierSet): Possible version specifiers
             parsed from source.
         url (string): Possible mirror URL parsed from source.
@@ -132,22 +132,24 @@ class PackageRequirement(ExportMixin):
     extras: set = dataclasses_field(repr=False, default=None)
     highest_published: datetime.datetime = None
     highest_version: Version = None
-    highest_delta: datetime.timedelta = None
     lateness: list = dataclasses_field(repr=False, default=None)
     marker: Marker = None
     name: str = None
     parsed: Requirement = None
     pypi_url: str = None
     repository_url: str = None
+    processed_on: datetime.datetime = None
     specifier: SpecifierSet = None
     status: str = None
     url: str = None
     resolved_version: Version = None
     resolved_published: datetime.datetime = None
-    resolved_delta: datetime.timedelta = None
     parsing_error: Any = None
 
     def __post_init__(self):
+        if not self.processed_on:
+            self.processed_on = datetime.datetime.now()
+
         # Check source syntax validity
         if self.source.startswith("-"):
             self.status = "unsupported-argument"
@@ -191,3 +193,45 @@ class PackageRequirement(ExportMixin):
         Unsupported syntax or invalid parsing are never considered as valid.
         """
         return self.status in VALID_STATUSES
+
+    def get_timesince_resolved_release(self):
+        """
+        Build humanized time delta from now since resolved release publication
+        date.
+
+        Returns:
+            string: The humanized time delta or None if ``resolved_published`` is empty.
+        """
+        if self.resolved_published:
+            return timesince(
+                self.resolved_published,
+                now=self.processed_on,
+                reversed=(
+                    True
+                    if self.resolved_published > self.processed_on
+                    else False
+                ),
+            )
+
+        return None
+
+    def get_timesince_highest_release(self):
+        """
+        Build humanized time delta from now since highest release publication
+        date.
+
+        Returns:
+            string: The humanized time delta or None if ``highest_published`` is empty.
+        """
+        if self.highest_published:
+            return timesince(
+                self.highest_published,
+                now=self.processed_on,
+                reversed=(
+                    True
+                    if self.highest_published > self.processed_on
+                    else False
+                ),
+            )
+
+        return None

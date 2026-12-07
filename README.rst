@@ -32,7 +32,6 @@ Dependencies
 * `Python`_>=3.8;
 * `click`_>=8.0;
 * `colorlog`_>=6.8.2;
-* `humanize`_>=4.9.0;
 * `packaging`_>=24.0;
 * `requests`_>=2.32.3;
 * `rich`_>=13.6.0 (optional);

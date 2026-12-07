@@ -1,3 +1,4 @@
+import datetime
 import logging
 import os
 
@@ -15,11 +16,19 @@ class RequirementParser:
     """
     Parse a requirements file to resolve each lines as a ``PackageRequirement`` object.
 
+    Keyword Arguments:
+        now_date (datetime): A datetime to set instead of default ``datetime.now()``.
+            This datetime is used to compute the delta time between release and current
+            date. When analyzer is used in conjunction of a formatter, the corresponding
+            analyzer attribute should be passed to formatter to ensure they are working
+            with the exact same date.
+
     .. Note::
         Multiline for a requirement directive is not supported.
     """
     def __init__(self, *args, **kwargs):
         self.package_registry = {}
+        self.now_date = kwargs.pop("now_date", None) or datetime.datetime.now()
 
     def get_inclusion_path(self, line, basepath):
         """
@@ -227,6 +236,7 @@ class RequirementParser:
                     origin=origin,
                     lineno=lineno,
                     environment=environment,
+                    processed_on=self.now_date,
                 )
 
                 # Evaluate possible duplicate requirement

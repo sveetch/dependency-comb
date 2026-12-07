@@ -7,10 +7,19 @@ Development
 ***********
 
 * Update documentation for better structure and more explanations;
+* Removed 'humanize' library that was causing issue with our large Python support;
+* Implemented a version of the Django 'timesince' function to replace 'humanize';
+* Updated formatter built dumps with 'timesince' instead of 'replace', this should
+  close issue #12;
+* Removed PackageRequirement attributes ``highest_delta`` and ``resolved_delta`` since
+  we don't use them anymore;
 
 
 Version 0.6.0 - 2026/12/04
 **************************
+
+A great refactoring to improve internal data workflow, better core API and clean
+useless things.
 
 * Time delta period between a date and current date is no longer computed from
   formatter. Analyzer is doing it and set value into new attributes 'xxx_delta';
@@ -42,7 +51,8 @@ Version 0.6.0 - 2026/12/04
 
 Known issues:
 
-* Test suites are failing with Tox because of issue https://github.com/sveetch/dependency-comb/issues/12
+* Test suites are failing with Tox because of issue:
+  https://github.com/sveetch/dependency-comb/issues/12
 
 
 Version 0.5.1 - 2026/11/06

@@ -4,7 +4,6 @@ from collections import namedtuple
 from textwrap import TextWrapper
 
 import click
-import humanize
 
 from ..exceptions import FormatterEmptyContentError
 from ..models.package import STATUS_LABELS
@@ -61,7 +60,7 @@ class BaseFormatter:
         else:
             klass(content)
 
-    def get_required_release(self, item):
+    def get_resolved_label(self, item):
         """
         Return the release label for a requirement.
 
@@ -77,7 +76,7 @@ class BaseFormatter:
         if not item.resolved_version:
             return "Latest", None
 
-        resolved_age = humanize.naturaldelta(item.resolved_delta)
+        resolved_age = item.get_timesince_resolved_release()
         return item.resolved_version, resolved_age.capitalize()
 
     def build_analyzed_table(self, items):
@@ -97,7 +96,7 @@ class BaseFormatter:
         for i, item in enumerate(items, start=1):
             lateness = len(item.lateness) if item.lateness else "-"
 
-            label, age = self.get_required_release(item)
+            label, age = self.get_resolved_label(item)
             if age:
                 resolved_version = "{} - {} ago".format(label, age)
             else:
@@ -105,11 +104,13 @@ class BaseFormatter:
 
             # Compute latest release label including humanized delta from current to
             # latest date
-            latest_activity = humanize.naturaldelta(item.highest_delta)
-            latest_release = "{} - {} ago".format(
-                item.highest_version,
-                latest_activity.capitalize(),
-            )
+            latest_activity = item.get_timesince_highest_release()
+            latest_release = "-"
+            if latest_activity:
+                latest_release = "{} - {} ago".format(
+                    item.highest_version,
+                    latest_activity.capitalize(),
+                )
 
             # Append column data to the requirement row
             rows.append({

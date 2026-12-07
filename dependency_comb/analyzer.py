@@ -1,4 +1,3 @@
-import datetime
 import json
 import logging
 import time
@@ -42,11 +41,6 @@ class DependenciesAnalyzer(RequirementParser):
             response takes more time, it will raise a timeout error.
         api_chunk (integer): How many packages each chunk can process. Concretely the
             full package list to request will be cutted in chunks using this value.
-        now_date (datetime): A datetime to set instead of default ``datetime.now()``.
-            This datetime is used to compute the delta time between release and current
-            date. When analyzer is used in conjunction of a formatter, the corresponding
-            analyzer attribute should be passed to formatter to ensure they are working
-            with the exact same date.
         ignores (boolean): Unused yet, it should be a list of patterns to ignore when
             collecting packages from requirements.
         allowed_distribution_formats (tuple): A list of distribution types allowed for
@@ -75,8 +69,8 @@ class DependenciesAnalyzer(RequirementParser):
     )
 
     def __init__(self, cachedir=None, api_pause=1, api_timeout=None, api_chunk=None,
-                 now_date=None, allowed_distribution_formats=None, ignores=None):
-        super().__init__()
+                 allowed_distribution_formats=None, ignores=None, **kwargs):
+        super().__init__(**kwargs)
 
         self.cachedir = cachedir
         self.api_chunk = api_chunk or 10
@@ -86,7 +80,6 @@ class DependenciesAnalyzer(RequirementParser):
             allowed_distribution_formats or self.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS
         )
         self.statistics = None
-        self.now_date = now_date or datetime.datetime.now()
         # TODO: Currently not implemented, it should be a list of package names to
         # ignore from analyze, dont know the state it will end in yet. It could be
         # helpful for bypassing some erroneous requirements without breaking the whole
@@ -230,7 +223,7 @@ class DependenciesAnalyzer(RequirementParser):
         Parse release distribution filename to extract version.
 
         This won't be 100% compatible with all package name legacy that were allowed on
-        Pypi but have a great support.
+        Pypi in the past.
 
         Arguments:
             package_name (string): The package name. Used for disambiguation on some
@@ -500,7 +493,7 @@ class DependenciesAnalyzer(RequirementParser):
         if not isinstance(target, Version):
             target = Version(target)
 
-        # TODO: is_*** attribute conditions may be useless since
+        # TODO: 'is_***' attributes conditions may be useless since
         # 'format_releases_payload()' should already have excluded them.
         return [
             (
@@ -555,16 +548,10 @@ class DependenciesAnalyzer(RequirementParser):
                 if resolved:
                     requirement.resolved_version = resolved["version"]
                     requirement.resolved_published = resolved["published_at"]
-                    requirement.resolved_delta = (
-                        self.now_date - resolved["published_at"]
-                    )
 
             # Highest (by version) release
             requirement.highest_version = versions[-1]["version"]
             requirement.highest_published = versions[-1]["published_at"]
-            requirement.highest_delta = (
-                self.now_date - requirement.highest_published
-            )
 
             # Compute version lateness if a version has been given
             if requirement.resolved_version:

@@ -1,12 +1,15 @@
+import datetime
 import json
 
 import pytest
+from freezegun import freeze_time
 
 from packaging.requirements import Requirement, SpecifierSet
 
 from dependency_comb.models.package import PackageRequirement
 
 
+@freeze_time("2024-07-25 10:00:00")
 def test_basic():
     """
     Before post processing from analyzer, the package object has only basic informations
@@ -21,23 +24,23 @@ def test_basic():
         "extras": set(),
         "highest_published": None,
         "highest_version": None,
-        "highest_delta": None,
         "lateness": None,
         "marker": None,
         "name": "diskette",
         "parsed": Requirement("diskette<0.3.4,>=0.1.0"),
         "pypi_url": None,
         "repository_url": None,
+        "processed_on": datetime.datetime(2024, 7, 25, 10, 0),
         "specifier": SpecifierSet("<0.3.4,>=0.1.0"),
         "status": "parsed",
         "url": None,
         "resolved_version": None,
         "resolved_published": None,
-        "resolved_delta": None,
         "parsing_error": None
     }
 
 
+@freeze_time("2024-07-25 10:00:00")
 def test_as_json():
     """
     Model object can be serialized to JSON
@@ -51,19 +54,18 @@ def test_as_json():
         "extras": [],
         "highest_published": None,
         "highest_version": None,
-        "highest_delta": None,
         "lateness": None,
         "marker": None,
         "name": "diskette",
         "parsed": "diskette<0.3.4,>=0.1.0",
         "pypi_url": None,
         "repository_url": None,
+        "processed_on": "2024-07-25T10:00:00",
         "specifier": "<0.3.4,>=0.1.0",
         "status": "parsed",
         "url": None,
         "resolved_version": None,
         "resolved_published": None,
-        "resolved_delta": None,
         "parsing_error": None
     }
 

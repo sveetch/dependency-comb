@@ -48,10 +48,7 @@ def test_formatted_complete(settings, complete_analyze, output_format):  # noqa:
     formatter_class = AVAILABLE_FORMATS[output_format]
     formatter = formatter_class(printer=print)
 
-    packages = [
-        v.serialize()
-        for v in complete_analyze.packages
-    ]
+    packages = [v for v in complete_analyze.packages]
 
     # Write all kind of output
     formatter.write(

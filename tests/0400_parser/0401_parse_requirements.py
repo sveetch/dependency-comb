@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from freezegun import freeze_time
 
 from packaging.requirements import Marker, Requirement, SpecifierSet
 
@@ -10,6 +11,7 @@ from dependency_comb.parser import RequirementParser
 from dependency_comb.utils.jsons import ExtendedJsonEncoder
 
 
+@freeze_time("2024-07-25 10:00:00")
 def test_from_file(settings):
     """
     Parser should be able to parse requirements with valid Pip syntax from a file then
@@ -32,6 +34,7 @@ def test_from_file(settings):
     assert serialized == json.loads(expected.read_text())
 
 
+@freeze_time("2024-07-25 10:00:00")
 def test_from_file_without_basepath(settings):
     """
     Parser should be able to parse requirements with valid Pip syntax from a file
@@ -51,6 +54,7 @@ def test_from_file_without_basepath(settings):
     assert serialized == json.loads(expected.read_text())
 
 
+@freeze_time("2024-07-25 10:00:00")
 def test_from_string(settings):
     """
     Parser should be able to parse requirements with valid Pip syntax from a string

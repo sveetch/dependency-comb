@@ -108,7 +108,6 @@ def test_complete_package_informations_with_requirement(settings):
         "extras": set(),
         "highest_published": datetime.datetime(2024, 9, 1, 20, 1, 50),
         "highest_version": Version("0.3.6"),
-        "highest_delta": datetime.timedelta(days=53, seconds=50290),
         "lateness": [
             (
                 "0.3.4",
@@ -131,12 +130,12 @@ def test_complete_package_informations_with_requirement(settings):
         "parsed": Requirement("diskette<0.3.4,>=0.1.0"),
         "pypi_url": "https://pypi.org/project/diskette/",
         "repository_url": "https://github.com/emencia/diskette",
+        "processed_on": datetime.datetime(2024, 10, 25, 10, 0),
         "specifier": SpecifierSet("<0.3.4,>=0.1.0"),
         "status": "analyzed",
         "url": None,
         "resolved_version": Version("0.3.3"),
         "resolved_published": datetime.datetime(2024, 3, 28, 15, 46, 54),
-        "resolved_delta": datetime.timedelta(days=210, seconds=65586),
         "parsing_error": None
     }
 

@@ -55,7 +55,7 @@ def test_get_distribution_version_invalid(name, filename, expected, caplog):
 
 def test_format_releases_payload(settings):
     """
-    TODO: Method should collect all eligible releases.
+    Method should collect all eligible releases.
     """
     allowed_formats = (
         "sdist",
