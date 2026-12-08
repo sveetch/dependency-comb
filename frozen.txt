@@ -1,7 +1,6 @@
-# Frozen requirement versions for 'dependency-comb==0.6.0' installation
+# Frozen requirement versions for 'dependency-comb==0.6.1rc4' installation
 click==8.5.1
 colorlog==6.12.0
-humanize==4.16.0
 packaging==26.3
 pypi-simple==1.8.0
 requests==2.34.2

@@ -323,8 +323,12 @@ class DependenciesAnalyzer(RequirementParser):
                 and dist_type in self.allowed_distribution_formats
                 and not item["yanked"]
             ):
-                # Ignore pre or dev release
-                if version.is_prerelease or version.is_devrelease:
+                # Ignore release with pre, dev and post types
+                if (
+                    version.is_postrelease
+                    or version.is_prerelease
+                    or version.is_devrelease
+                ):
                     continue
 
                 published_at = parse_pypi_date(item["upload-time"])
@@ -444,7 +448,7 @@ class DependenciesAnalyzer(RequirementParser):
         Arguments:
             specifiers (packaging.SpecifierSet): Version specifiers to match against
                 releases.
-            releases (list): List of dict for releases as built from
+            releases (list): List of dict for package releases as built from
                 ``DependenciesAnalyzer.get_package_releases()``.
 
         Returns:
@@ -488,13 +492,6 @@ class DependenciesAnalyzer(RequirementParser):
                 datetime and third item is the timedelta from current version to the
                 latest one.
         """
-        # NOTE: This may not be useful anymore since release are well coerced to
-        # Version() when collected
-        if not isinstance(target, Version):
-            target = Version(target)
-
-        # TODO: 'is_***' attributes conditions may be useless since
-        # 'format_releases_payload()' should already have excluded them.
         return [
             (
                 str(item["version"]),
@@ -502,12 +499,7 @@ class DependenciesAnalyzer(RequirementParser):
                 self.now_date - item["published_at"],
             )
             for item in versions
-            if (
-                item["version"] > target and
-                item["version"].is_prerelease is False and
-                item["version"].is_postrelease is False and
-                item["version"].is_devrelease is False
-            )
+            if item["version"] > target
         ]
 
     def complete_package_informations(self, requirement):

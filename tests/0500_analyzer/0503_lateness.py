@@ -25,7 +25,10 @@ def test_get_version_lateness(settings):
         {"version": Version("0.3.4"), "published_at": datetime.datetime(2020, 2, 11)},
     ]
 
-    informations = analyzer.get_version_lateness(target="0.3.4", versions=versions)
+    informations = analyzer.get_version_lateness(
+        target=Version("0.3.4"),
+        versions=versions,
+    )
 
     assert informations == [
         (
