@@ -49,12 +49,15 @@ class RequirementParser:
         """
         parts = line.split()
 
-        # If there is an inclusion argument without a following file path, we just
+        # If there is an inclusion argument but without a following path, we just
         # ignore the inclusion line
         if len(parts) < 2:
             return None
 
-        requirement_path = basepath / Path(parts[1])
+        if not Path(parts[1]).is_absolute():
+            requirement_path = basepath / Path(parts[1])
+        else:
+            requirement_path = Path(parts[1])
 
         if not requirement_path.exists():
             raise RequirementParserError(

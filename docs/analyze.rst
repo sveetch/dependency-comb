@@ -1,4 +1,4 @@
-.. _Pypi API: https://warehouse.pypa.io/api-reference/index.html
+.. _Pypi API: https://docs.pypi.org/api/
 
 .. _analyze_intro:
 
@@ -82,13 +82,13 @@ API
 
 Dependency comb use the `Pypi API`_ to get packages informations.
 
-The `Pypi API`_ is very fast and resilient but we try to be gentle so the
+The API is very fast and resilient but we try to be gentle so the
 analyze is done with chunks. And every chunk contains an amount of requirements to
 analyze then makes a short pause.
 
 The default values for the amount or requirements and pause time (in seconds) has been
 made for a reasonable usage. You may configure it differently for faster execution but
-please be nice with the `Pypi API`_
+please be nice with the API.
 
 .. Note::
     The commands have a ``--cachedir`` argument to store these informations and avoid
@@ -98,4 +98,6 @@ please be nice with the `Pypi API`_
     that there is no way to manage cache persistence life except removing the cache files.
 
 During analyze, all parsed and valid requirements will trigger one request for their
-package detail (taken from its latest release) and one request to get package releases.
+package detail (taken from its latest release with the
+`JSON API <https://docs.pypi.org/api/json/>`_) and one request to get package releases
+(with the `Index API <https://docs.pypi.org/api/index-api/>`_).

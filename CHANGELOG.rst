@@ -13,6 +13,7 @@ Development
   close issue #12;
 * Removed PackageRequirement attributes ``highest_delta`` and ``resolved_delta`` since
   we don't use them anymore;
+* Ensured RequirementParser is working well with inclusions with absolute path;
 
 
 Version 0.6.0 - 2026/12/04

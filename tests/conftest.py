@@ -24,6 +24,9 @@ class FixturesSettingsTestMixin(object):
         fixtures_path (pathlib.Path): Absolute path to the tests datas.
         apicache_dir (pathlib.Path): Directory name which include API cache datas.
         apicache_path (pathlib.Path): Absolute path to the API cache directory.
+        requirements_dir (pathlib.Path): Directory name which include requirements
+            samples.
+        requirements_path (pathlib.Path): Absolute path to the requirements samples.
     """
     def __init__(self):
         self.application_path = Path(

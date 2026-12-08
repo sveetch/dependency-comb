@@ -129,6 +129,8 @@ def test_includes(settings):
     """
     Parser should replace inclusion directive with their resolved requirement
     content if basepath is given.
+
+    TODO: Another one for inclusion absolute path
     """
     sample_source = settings.fixtures_path / "nested_requirements/base.txt"
     parser = RequirementParser()
@@ -188,6 +190,83 @@ def test_include_notfound(settings):
     assert str(excinfo.value) == (
         "Unable to find included source: {}".format(included_source)
     )
+
+
+def test_include_absolute_path(settings, tmp_path):
+    """
+    Absolute path for inclusion is well supported.
+
+    However they don't display well because they are still relativized to basepath.
+    """
+    parser = RequirementParser()
+
+    # Build sample directory structure
+    foo_path = tmp_path / "foo"
+    foo_path.mkdir()
+
+    ping_path = tmp_path / "ping"
+    ping_path.mkdir()
+
+    # Create requirement in directory 'foo'
+    base_path = foo_path / "base.txt"
+    base_path.write_text(
+        "django>=1.11"
+        "\n-r {}/middle.txt".format(ping_path)
+    )
+
+    # In directory aside 'foo'
+    middle_path = ping_path / "middle.txt"
+    middle_path.write_text(
+        "diskette"
+        "\n-r {}/minimal.txt".format(settings.requirements_path)
+    )
+
+    # Start to parse base requirements
+    basepath, results = parser.parse_requirements(
+        base_path,
+        path=base_path,
+        basepath=base_path.parent
+    )
+
+    fields = ("name", "source", "status", "origin")
+    assert [v.serialize(allows_only=fields) for v in results] == [
+        {
+            "source": "django>=1.11",
+            "origin": Path("base.txt"),
+            "name": "django",
+            "status": "parsed",
+        },
+        {
+            "source": "diskette",
+            "origin": Path("../ping/middle.txt"),
+            "name": "diskette",
+            "status": "parsed",
+        },
+        {
+            "source": "django>=1.11,<1.12",
+            "origin": Path(
+                "../../../../..{}/minimal.txt".format(settings.requirements_path)
+            ),
+            "name": "django",
+            "status": "duplicated",
+        },
+        {
+            "source": "./downloads/numpy-1.9.2-cp34-none-win32.whl",
+            "origin": Path(
+                "../../../../..{}/minimal.txt".format(settings.requirements_path)
+            ),
+            "name": None,
+            "status": "unsupported-localpath",
+        },
+        {
+            "source": "django>=1.11",
+            "origin": Path(
+                "../../../../..{}/minimal.txt".format(settings.requirements_path)
+            ),
+            "name": "django",
+            "status": "duplicated",
+        },
+    ]
 
 
 def test_include_path_outside_basepath(settings, tmp_path):
