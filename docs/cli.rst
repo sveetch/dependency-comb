@@ -52,7 +52,7 @@ Report
 
 This command proceed to an analyze of requirements and format it to a report.
 
-Usage:
+Help message:
 
 .. include:: ./_static/command_helps/report.txt
     :code: text

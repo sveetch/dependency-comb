@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 
 import dependency_comb
+from dependency_comb.compat.click_support import RICH_CLICK_ENABLED
+from dependency_comb.compat.rich_support import RICH_ENABLED
 
 from tests.utils import skip_api_condition
 
@@ -75,6 +77,21 @@ class FixturesSettingsTestMixin(object):
             boolean: True if API request is enabled else False.
         """
         return skip_api_condition
+
+
+def pytest_report_header(config):
+    """
+    Report some project useful information while running tests.
+
+    This is automatically discovered from Pytest because of 'config' fixture usage.
+    """
+    return [
+        "Enabled API: {}".format(
+            not skip_api_condition
+        ),
+        "Enabled Rich: {}".format(RICH_ENABLED),
+        "Enabled Rich-click: {}".format(RICH_CLICK_ENABLED),
+    ]
 
 
 @pytest.fixture(scope="function")

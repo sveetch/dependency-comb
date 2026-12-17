@@ -39,7 +39,7 @@ from .. import __pkgname__
     "--format",
     metavar="STRING",
     type=click.Choice(AVAILABLE_FORMATS.keys()),
-    help="Format name.",
+    help="Output format can be: {}.".format(", ".join(AVAILABLE_FORMATS.keys())),
     default=DEFAULT_FORMAT,
     show_default=True,
 )

@@ -7,6 +7,7 @@ from freezegun import freeze_time
 from dependency_comb.analyzer import DependenciesAnalyzer
 
 
+# The environment variable name to enable API usage (with value 'true')
 API_ENABLED_ENVVAR = "COMB_TEST_API_ENABLED"
 
 

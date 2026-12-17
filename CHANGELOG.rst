@@ -14,6 +14,14 @@ Development
 * Removed PackageRequirement attributes ``highest_delta`` and ``resolved_delta`` since
   we don't use them anymore;
 * Ensured RequirementParser is working well with inclusions with absolute path;
+* Usage of Rich can be disallowed with variable environment ``COMB_RICH_DISALLOWED``,
+  when its value is ``true``, Rich will be assumed as disabled, no matter it has been
+  installed or not;
+* Usage of Rich-click can be disallowed with variable environment
+  ``COMB_RICHCLICK_DISALLOWED``, when its value is ``true``, Rich-click will be assumed
+  as disabled, no matter it has been installed or not;
+* Added support of variable environment ``COMB_RICH_DISALLOWED`` and
+  ``COMB_RICHCLICK_DISALLOWED`` to disallow usage of respectively Rich and Rich-click;
 
 
 Version 0.6.0 - 2026/12/04

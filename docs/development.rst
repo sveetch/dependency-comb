@@ -25,8 +25,8 @@ dependency-comb is developed with:
 
 Every requirements are available in package extra requirements.
 
-.. _development_install:
 
+.. _development_requirements:
 
 System requirements
 *******************
@@ -63,6 +63,8 @@ On Windows
     Windows is supported but some things may need some tricks on your own.
 
 
+.. _development_deployment:
+
 Deployment
 **********
 
@@ -72,6 +74,35 @@ Once requirements are ready you can use the following commands: ::
     cd dependency-comb
     make install
 
+
+.. _development_envvars:
+
+Environment variables
+*********************
+
+Some specific environment variables are supported:
+
+``COMB_RICH_DISALLOWED``
+    If set to ``true`` then **rich-click** is not allowed and we consider it as
+    disabled, no matter it is installed or not. You should not disallow rich if you
+    let rich-click as allowed.
+``COMB_RICHCLICK_DISALLOWED``
+    If set to ``true`` then **Rich** is not allowed and we consider it as disabled, no
+    matter it is installed or not.
+``COMB_TEST_API_ENABLED``
+    It is required to be ``true`` to allow tests to make real requests to Pypi API. This
+    is already enabled from Makefile target ``test`` but not if you run tests directly
+    with **pytest** binary.
+
+You can set these variable during your shell session like this: ::
+
+    $> export COMB_RICH_DISALLOWED=true
+
+Or once with a Makefile target: ::
+
+    $> make test COMB_RICH_DISALLOWED=true
+
+.. _development_tests:
 
 Unittests
 *********
@@ -86,6 +117,9 @@ any request you can set the environment variable ``COMB_TEST_API_ENABLED`` to ``
 or just use the dedicated Makefile task: ::
 
     make test-no-api
+
+
+.. _development_tox:
 
 Tox
 ***
@@ -105,6 +139,8 @@ This will run tests for all configured Tox environments, it may takes some time 
 may use it only before releasing as a final check.
 
 
+.. _development_docs:
+
 Documentation
 *************
 
@@ -122,6 +158,8 @@ Then go on ``http://localhost:8002/`` or your server machine IP with port 8002.
 .. Note::
     You need to build the documentation at least once before using  ``livedocs``.
 
+
+.. _development_releasing:
 
 Releasing
 *********
@@ -141,6 +179,8 @@ You will have to
 `configure your Pypi account <https://twine.readthedocs.io/en/latest/#configuration>`_
 on your machine to avoid to input it each time.
 
+
+.. _development_contribution:
 
 Contribution
 ************
