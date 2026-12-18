@@ -36,6 +36,7 @@ class RichFormatter(BaseStringFormatter):
             "Required",
             "Latest release",
             box=box.MINIMAL_HEAVY_HEAD,
+            show_lines=True,
         )
 
         for item in results:
@@ -73,6 +74,7 @@ class RichFormatter(BaseStringFormatter):
             "Version",
             "Source",
             box=box.MINIMAL_HEAVY_HEAD,
+            show_lines=True,
         )
 
         for item in results:
@@ -113,6 +115,7 @@ class RichFormatter(BaseStringFormatter):
             "Status",
             "Resume",
             box=box.MINIMAL_HEAVY_HEAD,
+            show_lines=True,
         )
 
         for item in results:
