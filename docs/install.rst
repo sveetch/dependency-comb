@@ -12,4 +12,4 @@ Or if you don't want to use the Rich format: ::
 
     pip install dependency-comb
 
-For development usage see :ref:`development_install`.
+For development usage see :ref:`development_intro`.

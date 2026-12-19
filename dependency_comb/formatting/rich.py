@@ -43,9 +43,15 @@ class RichFormatter(BaseStringFormatter):
             table.add_row(
                 str(item["key"]),
                 item["name"],
-                str(item["lateness"]),
-                item["resolved_version"],
-                item["latest_release"],
+                "-" if not item["lateness"] else str(item["lateness"]),
+                self.get_release_label(
+                    item["resolved_version"],
+                    item["resolved_age"]
+                ),
+                self.get_release_label(
+                    item["latest_version"],
+                    item["latest_age"]
+                ),
             )
 
         return table

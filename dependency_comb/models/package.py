@@ -109,11 +109,11 @@ class PackageRequirement(ExportMixin):
         lateness (list): List of tuples of version string and datetime for each
             released version that are higher than the resolved version. This means all
             available package versions that could be upgraded to.
-        resolved_version (string): Resolved release version from specifiers in parsed
+        resolved_version (Version): Resolved release version from specifiers in parsed
             source. Specifiers are used against collected release version
             available on Pypi. This value will be null if no specifier can be found.
             Internally a null value is assumed the requirement can use the latest
-            version and so there is no lateness to compute.
+            version (and so there is no lateness).
         resolved_published (datetime.datetime): Date of the resolved release.
         specifier (packaging.requirements.SpecifierSet): Possible version specifiers
             parsed from source.

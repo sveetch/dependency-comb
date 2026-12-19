@@ -6,7 +6,7 @@ from freezegun import freeze_time
 from packaging.requirements import SpecifierSet
 from packaging.version import Version
 
-from tests.utils import complete_analyze, minimal_analyze  # noqa: F401
+from tests.utils import analyze_builder, complete_analyze, minimal_analyze  # noqa: F401
 
 from dependency_comb.exceptions import FormatterEmptyContentError
 from dependency_comb.formatting import BaseFormatter
@@ -29,14 +29,59 @@ def test_build_analyzed_table(minimal_analyze):  # noqa: F811
             "key": 1,
             "name": "django",
             "lateness": 185,
-            "resolved_version": "1.11.9 - 6 years, 6 months ago",
-            "latest_release": "5.1.2 - 2 months, 1 week ago",
-            "latest_activity": "2 months, 1 week",
-            "release_label": Version("1.11.9"),
-            "release_age": "6 years, 6 months",
+            "resolved_version": Version("1.11.9"),
+            "resolved_age": "6 years, 6 months",
+            "latest_version": Version("5.1.2"),
+            "latest_age": "2 months, 1 week",
             "lineno": 2,
             "origin": Path("minimal.txt")
         },
+    ]
+
+
+@freeze_time("2024-07-25 10:00:00")
+def test_build_analyzed_table_latest(settings, tmp_path):  # noqa: F811
+    """
+    Method should build a list of dictionnaries for all items with status 'analyzed'.
+
+    NOTE: Without minimal analyze usage so we can require for package with the very
+    latest version
+    """
+    foo = tmp_path / "foo.txt"
+    foo.write_text("django>5\nurllib3")
+
+    analyzed = analyze_builder(settings, foo)
+
+    formatter = BaseFormatter()
+
+    output = formatter.build_analyzed_table([
+        v
+        for v in analyzed.packages
+        if v.status == "analyzed"
+    ])
+    assert output == [
+        {
+            "key": 1,
+            "name": "django",
+            "lateness": None,
+            "resolved_version": Version("5.1.2"),
+            "resolved_age": "2 months, 1 week",
+            "latest_version": Version("5.1.2"),
+            "latest_age": "2 months, 1 week",
+            "lineno": 1,
+            "origin": Path("foo.txt")
+        },
+        {
+            "key": 2,
+            "name": "urllib3",
+            "lateness": None,
+            "resolved_version": None,
+            "resolved_age": None,
+            "latest_version": Version("2.2.3"),
+            "latest_age": "1 month, 2 weeks",
+            "lineno": 2,
+            "origin": Path("foo.txt")
+        }
     ]
 
 
@@ -223,11 +268,10 @@ def test_print_all(minimal_analyze):  # noqa: F811
             "key": 1,
             "name": "django",
             "lateness": 185,
-            "resolved_version": "1.11.9 - 6 years, 6 months ago",
-            "latest_release": "5.1.2 - 2 months, 1 week ago",
-            "latest_activity": "2 months, 1 week",
-            "release_label": Version("1.11.9"),
-            "release_age": "6 years, 6 months",
+            "resolved_version": Version("1.11.9"),
+            "resolved_age": "6 years, 6 months",
+            "latest_version": Version("5.1.2"),
+            "latest_age": "2 months, 1 week",
             "lineno": 2,
             "origin": Path("minimal.txt")
         },
@@ -271,11 +315,10 @@ def test_write_all(minimal_analyze, tmp_path):  # noqa: F811
             "key": 1,
             "name": "django",
             "lateness": 185,
-            "resolved_version": "1.11.9 - 6 years, 6 months ago",
-            "latest_release": "5.1.2 - 2 months, 1 week ago",
-            "latest_activity": "2 months, 1 week",
-            "release_label": "1.11.9",
-            "release_age": "6 years, 6 months",
+            "resolved_version": "1.11.9",
+            "resolved_age": "6 years, 6 months",
+            "latest_version": "5.1.2",
+            "latest_age": "2 months, 1 week",
             "lineno": 2,
             "origin": "minimal.txt"
         },

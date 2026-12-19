@@ -60,7 +60,7 @@ class BaseFormatter:
         else:
             klass(content)
 
-    def get_resolved_label(self, item):
+    def get_release_label(self, version, age, empty_label="Latest"):
         """
         Return the release label for a requirement.
 
@@ -68,16 +68,13 @@ class BaseFormatter:
             item (dict): The requirement dictionnary.
 
         Returns:
-            tuple: Respectively the version label and resolved age delta
-                computed from release publish date against date now. If
-                ``resolved_version`` is empty, the version label will just be
-                ``Latest`` and resolved delta will be null.
+            string: If either version or age are null, the empty_label value is
+            returned. Else it will return a string joining version and age.
         """
-        if not item.resolved_version:
-            return "Latest", None
+        if not version or not age:
+            return empty_label
 
-        resolved_age = item.get_timesince_resolved_release()
-        return item.resolved_version, resolved_age.capitalize()
+        return "{} - {} ago".format(version, age.capitalize())
 
     def build_analyzed_table(self, items):
         """
@@ -94,34 +91,21 @@ class BaseFormatter:
         rows = []
 
         for i, item in enumerate(items, start=1):
-            lateness = len(item.lateness) if item.lateness else "-"
+            # Compute resolved release age from current to latest date
+            resolved_age = item.get_timesince_resolved_release()
 
-            label, age = self.get_resolved_label(item)
-            if age:
-                resolved_version = "{} - {} ago".format(label, age)
-            else:
-                resolved_version = label
-
-            # Compute latest release label including humanized delta from current to
-            # latest date
-            latest_activity = item.get_timesince_highest_release()
-            latest_release = "-"
-            if latest_activity:
-                latest_release = "{} - {} ago".format(
-                    item.highest_version,
-                    latest_activity.capitalize(),
-                )
+            # Compute latest release age from current to latest date
+            latest_age = item.get_timesince_highest_release()
 
             # Append column data to the requirement row
             rows.append({
                 "key": i,
                 "name": item.name,
-                "lateness": lateness,
-                "resolved_version": resolved_version,
-                "latest_release": latest_release,
-                "latest_activity": latest_activity,
-                "release_label": label,
-                "release_age": age,
+                "lateness": len(item.lateness) if item.lateness else None,
+                "resolved_version": item.resolved_version,
+                "resolved_age": resolved_age,
+                "latest_version": item.highest_version,
+                "latest_age": latest_age,
                 "lineno": item.lineno,
                 "origin": item.origin,
             })
