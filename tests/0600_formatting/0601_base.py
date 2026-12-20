@@ -13,34 +13,7 @@ from dependency_comb.formatting import BaseFormatter
 
 
 @freeze_time("2024-07-25 10:00:00")
-def test_build_analyzed_table(minimal_analyze):  # noqa: F811
-    """
-    Method should build a list of dictionnaries for all items with status 'analyzed'.
-    """
-    formatter = BaseFormatter()
-
-    output = formatter.build_analyzed_table([
-        v
-        for v in minimal_analyze.packages
-        if v.status == "analyzed"
-    ])
-    assert output == [
-        {
-            "key": 1,
-            "name": "django",
-            "lateness": 185,
-            "resolved_version": Version("1.11.9"),
-            "resolved_age": "6 years, 6 months",
-            "latest_version": Version("5.1.2"),
-            "latest_age": "2 months, 1 week",
-            "lineno": 2,
-            "origin": Path("minimal.txt")
-        },
-    ]
-
-
-@freeze_time("2024-07-25 10:00:00")
-def test_build_analyzed_table_latest(settings, tmp_path):  # noqa: F811
+def test_build_analyzed_table(settings, tmp_path):  # noqa: F811
     """
     Method should build a list of dictionnaries for all items with status 'analyzed'.
 
@@ -63,6 +36,7 @@ def test_build_analyzed_table_latest(settings, tmp_path):  # noqa: F811
         {
             "key": 1,
             "name": "django",
+            "source": "django>5",
             "lateness": None,
             "resolved_version": Version("5.1.2"),
             "resolved_age": "2 months, 1 week",
@@ -74,14 +48,15 @@ def test_build_analyzed_table_latest(settings, tmp_path):  # noqa: F811
         {
             "key": 2,
             "name": "urllib3",
+            "source": "urllib3",
             "lateness": None,
-            "resolved_version": None,
-            "resolved_age": None,
+            "resolved_version": Version("2.2.3"),
+            "resolved_age": "1 month, 2 weeks",
             "latest_version": Version("2.2.3"),
             "latest_age": "1 month, 2 weeks",
             "lineno": 2,
             "origin": Path("foo.txt")
-        }
+        },
     ]
 
 
@@ -267,9 +242,10 @@ def test_print_all(minimal_analyze):  # noqa: F811
         {
             "key": 1,
             "name": "django",
-            "lateness": 185,
-            "resolved_version": Version("1.11.9"),
-            "resolved_age": "6 years, 6 months",
+            "source": "django>=1.11,<1.12",
+            "lateness": 166,
+            "resolved_version": Version("1.11.29"),
+            "resolved_age": "4 years, 4 months",
             "latest_version": Version("5.1.2"),
             "latest_age": "2 months, 1 week",
             "lineno": 2,
@@ -314,9 +290,10 @@ def test_write_all(minimal_analyze, tmp_path):  # noqa: F811
         {
             "key": 1,
             "name": "django",
-            "lateness": 185,
-            "resolved_version": "1.11.9",
-            "resolved_age": "6 years, 6 months",
+            "source": "django>=1.11,<1.12",
+            "lateness": 166,
+            "resolved_version": "1.11.29",
+            "resolved_age": "4 years, 4 months",
             "latest_version": "5.1.2",
             "latest_age": "2 months, 1 week",
             "lineno": 2,

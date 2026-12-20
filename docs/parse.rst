@@ -37,24 +37,7 @@ Marker expression
 *****************
 
 `Marker <https://packaging.pypa.io/en/stable/markers.html>`_ expression is supported
-in a requirement definition but is only evaluated if environment is given.
-
-Command :ref:`cli_cmd_report` allow to give an environment from a JSON file with
-option ``--env``. Here is a concrete sample of common variables: ::
-
-    {
-        "implementation_name": "cpython",
-        "implementation_version": "3.13.3",
-        "os_name": "posix",
-        "platform_machine": "x86_64",
-        "platform_release": "6.14.0-37-generic",
-        "platform_system": "Linux",
-        "platform_version": "#37-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov 14 22:10:32 UTC 2025",
-        "python_full_version": "3.13.3",
-        "platform_python_implementation": "CPython",
-        "python_version": "3.13",
-        "sys_platform": "linux"
-    }
+in a requirement definition but is only evaluated if :ref:`environment_intro` is given.
 
 Without any environment
 -----------------------

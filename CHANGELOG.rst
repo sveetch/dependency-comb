@@ -22,6 +22,10 @@ Development
   as disabled, no matter it has been installed or not;
 * Added support of variable environment ``COMB_RICH_DISALLOWED`` and
   ``COMB_RICHCLICK_DISALLOWED`` to disallow usage of respectively Rich and Rich-click;
+* Fixed internal issue when sorting release from their version, previously a version
+  "1.12" was considered inferior to "1.9" or even "1.2". Now sorting is accurate on
+  version order and this should improve reporting results;
+* Restructured report "Analyzed" table for better readability;
 
 
 Version 0.6.0 - 2026/12/04

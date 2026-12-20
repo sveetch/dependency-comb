@@ -91,21 +91,16 @@ class BaseFormatter:
         rows = []
 
         for i, item in enumerate(items, start=1):
-            # Compute resolved release age from current to latest date
-            resolved_age = item.get_timesince_resolved_release()
-
-            # Compute latest release age from current to latest date
-            latest_age = item.get_timesince_highest_release()
-
             # Append column data to the requirement row
             rows.append({
                 "key": i,
                 "name": item.name,
+                "source": item.source,
                 "lateness": len(item.lateness) if item.lateness else None,
                 "resolved_version": item.resolved_version,
-                "resolved_age": resolved_age,
+                "resolved_age": item.get_timesince_resolved_release(),
                 "latest_version": item.highest_version,
-                "latest_age": latest_age,
+                "latest_age": item.get_timesince_highest_release(),
                 "lineno": item.lineno,
                 "origin": item.origin,
             })

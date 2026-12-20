@@ -7,16 +7,14 @@ from operator import itemgetter
 import requests
 from packaging.version import Version, InvalidVersion
 from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
+from pypi_simple import parse_filename, UnparsableFilenameError
 
 from .exceptions import AnalyzerError, AnalyzerAPIError
 from .parser import RequirementParser
 from .utils.lists import split_to_chunks
 from .utils.dates import parse_pypi_date
 from . import __pkgname__, __version__
-
-
-from packaging.utils import canonicalize_name
-from pypi_simple import parse_filename, UnparsableFilenameError
 
 
 logger = logging.getLogger(__pkgname__)
@@ -377,6 +375,7 @@ class DependenciesAnalyzer(RequirementParser):
             "detail",
         )
         # Then add released versions into detail data
+        # TODO: Environment should be passed to 'format_releases_payload'
         output["versions"] = list(
             self.format_releases_payload(
                 name,
@@ -441,26 +440,27 @@ class DependenciesAnalyzer(RequirementParser):
 
     def get_latest_specified_release(self, specifiers, releases):
         """
-        Get the latest release that match given specifiers on given release list.
+        Get the latest release that match given specifier on given release list.
 
         Pre releases are always ignored.
 
         Arguments:
-            specifiers (packaging.SpecifierSet): Version specifiers to match against
+            specifiers (packaging.SpecifierSet): A specifier set to match against
                 releases.
             releases (list): List of dict for package releases as built from
                 ``DependenciesAnalyzer.get_package_releases()``.
 
         Returns:
-            dict: Dictionnary of release data taken from given releases if it matched
-            specifier. Else returns a null value.
+            dict: Return the dictionnary of the highest release version that
+            matched specifier set. If no release has matched, returns None.
         """
-        release_index = {str(item["version"]): item for item in releases}
+        release_index = {item["version"]: item for item in releases}
 
-        # Get a list of releases matching specifier in ascendant order
+        # Get a list of releases matching specifier and sort it in ascendant order
+        # using natural sorting capability of Version object
         matched = sorted(
             specifiers.filter(
-                [str(item["version"]) for item in releases],
+                [item["version"] for item in releases],
                 prereleases=False
             ),
         )
@@ -468,7 +468,7 @@ class DependenciesAnalyzer(RequirementParser):
         if not matched:
             return None
 
-        # Last release is the highest
+        # Last release is the highest version one
         return release_index[matched[-1]]
 
     def get_version_lateness(self, target, versions):
@@ -520,6 +520,8 @@ class DependenciesAnalyzer(RequirementParser):
         """
         # Proceed only for correctly parsed requirement
         if requirement.status == "parsed":
+            # TODO: Environment should be passed to 'get_package_data' for
+            # 'format_releases_payload'
             data = self.get_package_data(requirement.name)
             urls = self.get_package_urls(data)
 
@@ -530,16 +532,18 @@ class DependenciesAnalyzer(RequirementParser):
             # Get all elligible releases
             versions = self.get_package_releases(requirement.name, data)
 
-            if requirement.specifier:
-                # Find the highest available release for requirement specifier
-                resolved = self.get_latest_specified_release(
-                    requirement.specifier,
-                    versions
-                )
+            # NOTE: Should be added as a new field of 'PackageRequirement'
+            # loose = True if not requirement.specifier else False
 
-                if resolved:
-                    requirement.resolved_version = resolved["version"]
-                    requirement.resolved_published = resolved["published_at"]
+            # Find the highest available release for requirement specifier
+            resolved = self.get_latest_specified_release(
+                requirement.specifier,
+                versions
+            )
+
+            if resolved:
+                requirement.resolved_version = resolved["version"]
+                requirement.resolved_published = resolved["published_at"]
 
             # Highest (by version) release
             requirement.highest_version = versions[-1]["version"]

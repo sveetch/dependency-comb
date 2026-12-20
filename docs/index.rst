@@ -9,6 +9,7 @@ Contents
 
    install.rst
    overview.rst
+   environment.rst
    parse.rst
    analyze.rst
    formatters.rst

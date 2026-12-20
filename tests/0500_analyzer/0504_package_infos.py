@@ -35,7 +35,21 @@ from dependency_comb.models.package import PackageRequirement
             "requires_python": ">=3.9",
             "published_at": datetime.datetime(2024, 9, 1, 20, 1, 50),
         }
-    )
+    ),
+    # DRF has an history with versions like 3.2.x, 3.9.2, 3.11.x, 3.15.2, etc.. We use
+    # this to ensure sorting versions is accurate and 3.15.2 is well asserted as
+    # superior to 3.2.x, 3.9.x
+    (
+        # Loose specifier to allow for the very highest version
+        "djangorestframework",
+        {
+            "number": "3.15.2",
+            "version": Version("3.15.2"),
+            "dist_type": "wheel",
+            "requires_python": ">=3.8",
+            "published_at": datetime.datetime(2024, 6, 19, 7, 59, 26),
+        }
+    ),
 ])
 def test_get_latest_specified_release(settings, source, expected):
     """
@@ -145,7 +159,7 @@ def test_complete_package_informations_without_requirement(settings):
     """
     Method should return computed informations for given package name without any
     requirement specifier that lead to no lateness (since without requirement the
-    package elligible version is assumed to be last released one)
+    elligible package version is assumed to be latest released one).
     """
     cachedir = settings.fixtures_path / "api_cache"
     analyzer = DependenciesAnalyzer(cachedir=cachedir)
@@ -158,8 +172,8 @@ def test_complete_package_informations_without_requirement(settings):
     assert data["status"] == "analyzed"
     assert data["source"] == "diskette"
     assert data["specifier"] == SpecifierSet("")
-    assert data["lateness"] is None
-    assert data["resolved_version"] is None
+    assert data["lateness"] == []
+    assert data["resolved_version"] == Version("0.3.6")
 
 
 @freeze_time("2024-10-25 10:00:00")
@@ -167,6 +181,8 @@ def test_complete_package_informations_with_younger_requirement(settings):
     """
     If specifiers resolve to version higher than releases available on Pypi, no
     latest version can be found and lateness will be empty.
+
+    TODO: It may finally considered as a failure to specify an unexisting release
     """
     cachedir = settings.fixtures_path / "api_cache"
     analyzer = DependenciesAnalyzer(cachedir=cachedir)

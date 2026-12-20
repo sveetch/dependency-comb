@@ -14,7 +14,7 @@ logger = logging.getLogger(__pkgname__)
 
 class RequirementParser:
     """
-    Parse a requirements file to resolve each lines as a ``PackageRequirement`` object.
+    Parse a 'Requirement file' to resolve each lines as a ``PackageRequirement`` object.
 
     Keyword Arguments:
         now_date (datetime): A datetime to set instead of default ``datetime.now()``.

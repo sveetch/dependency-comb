@@ -2,8 +2,9 @@ from rich import box
 from rich.console import Console
 from rich.padding import Padding
 from rich.panel import Panel
-from rich.table import Table
+from rich.table import Column, Table
 from rich.console import Group
+from rich.style import Style
 
 from .base import BaseStringFormatter
 
@@ -32,9 +33,9 @@ class RichFormatter(BaseStringFormatter):
         table = Table(
             "#",
             "Name",
-            "Lateness",
-            "Required",
-            "Latest release",
+            Column(header="Lateness", justify="center"),
+            "Current",
+            "Latest",
             box=box.MINIMAL_HEAVY_HEAD,
             show_lines=True,
         )
@@ -44,13 +45,26 @@ class RichFormatter(BaseStringFormatter):
                 str(item["key"]),
                 item["name"],
                 "-" if not item["lateness"] else str(item["lateness"]),
-                self.get_release_label(
-                    item["resolved_version"],
-                    item["resolved_age"]
+                # self.get_release_label(
+                #     item["resolved_version"],
+                #     item["resolved_age"]
+                # ),
+                Group(
+                    "[bold]" + str(item["resolved_version"]) + "[bold]",
+                    item["resolved_age"],
                 ),
-                self.get_release_label(
-                    item["latest_version"],
+                # self.get_release_label(
+                #     item["latest_version"],
+                #     item["latest_age"]
+                # ),
+                Group(
+                    "[bold]" + str(item["latest_version"]) + "[bold]",
                     item["latest_age"]
+                ),
+                style=(
+                    None
+                    if not item["lateness"]
+                    else Style(color="yellow")
                 ),
             )
 

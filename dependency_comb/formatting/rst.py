@@ -28,19 +28,27 @@ class RestructuredTextFormatter(BaseStringFormatter):
                 item["key"],
                 item["name"],
                 "-" if not item["lateness"] else str(item["lateness"]),
-                self.get_release_label(
-                    item["resolved_version"],
-                    item["resolved_age"]
+                # self.get_release_label(
+                #     item["resolved_version"],
+                #     item["resolved_age"]
+                # ),
+                "{}\n{}".format(
+                    str(item["resolved_version"]),
+                    item["resolved_age"],
                 ),
-                self.get_release_label(
-                    item["latest_version"],
+                # self.get_release_label(
+                #     item["latest_version"],
+                #     item["latest_age"]
+                # ),
+                "{}\n{}".format(
+                    str(item["latest_version"]),
                     item["latest_age"]
                 ),
             ]
             for item in results
         ]
 
-        head = "Analyzed" + "\n" + ("*" * len("Analyzed")) + "\n\n"
+        head = "\n" + "Analyzed" + "\n" + ("*" * len("Analyzed")) + "\n\n"
 
         return head + str(tabulate(
             rows,
@@ -49,10 +57,10 @@ class RestructuredTextFormatter(BaseStringFormatter):
                 "#",
                 "Name",
                 "Lateness",
-                "Required",
-                "Latest release",
+                "Current",
+                "Latest",
             ],
-            colalign=("left", "left", "center", "right", "right"),
+            colalign=("left", "left", "center", "left", "left"),
         ))
 
     def build_duplicates_table(self, items):

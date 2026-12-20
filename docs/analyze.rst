@@ -63,9 +63,9 @@ build a list of its available releases.
 
 Not all published releases are collected:
 
-* If ``python_version`` is given in environment and a release define a
-  ``requires-python`` value, the version from environment must be allowed by the
-  release requirement;
+* If ``python_version`` is given in :ref:`environment_intro` and a release define a
+  ``requires-python`` value, the version from :ref:`environment_intro` must be allowed
+  by the release requirement;
 * Yanked releases are ignored;
 * Distribution type must be either "dumb", "egg", "msi", "rpm", "sdist", "wheel" or
   "wininst" else the release is ignored;
