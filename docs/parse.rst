@@ -111,10 +111,6 @@ Unsupported requirement syntax
 
 An unsupported syntax will just make a requirement assumed as a failure.
 
-.. Hint::
-    In case of failure, you may find interesting information with maximum verbosity
-    level enabled, see :ref:`cli_logging`.
-
 Distribution from an URL
     Because we cannot determine the package name to get its info from pypi.
 
@@ -139,3 +135,8 @@ Invalid syntax
     If requirement specified version is valid but have old versions with invalid
     version format, these version will be ignored. If requirement specified version is
     invalid it will be assumed as a failure.
+
+.. Hint::
+    URL and path may work if you prefix them with the package name like ``name @ URL``
+    but the ``name`` should exist on Pypi and version is still be resolved from Pypi
+    releases, not from the URL.

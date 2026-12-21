@@ -6,7 +6,7 @@ Changelog
 Development
 ***********
 
-* Update documentation for better structure and more explanations;
+* Updated documentation for better structure and more explanations;
 * Removed 'humanize' library that was causing issue with our large Python support;
 * Implemented a version of the Django 'timesince' function to replace 'humanize';
 * Updated formatter built dumps with 'timesince' instead of 'replace', this should
@@ -26,6 +26,7 @@ Development
   "1.12" was considered inferior to "1.9" or even "1.2". Now sorting is accurate on
   version order and this should improve reporting results;
 * Restructured report "Analyzed" table for better readability;
+* Added 'loose' and 'specifier' field to base formatter internal payload for analyzed;
 
 
 Version 0.6.0 - 2026/12/04

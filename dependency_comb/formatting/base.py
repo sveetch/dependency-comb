@@ -96,6 +96,8 @@ class BaseFormatter:
                 "key": i,
                 "name": item.name,
                 "source": item.source,
+                "specifier": item.specifier,
+                "loose": item.is_loose,
                 "lateness": len(item.lateness) if item.lateness else None,
                 "resolved_version": item.resolved_version,
                 "resolved_age": item.get_timesince_resolved_release(),

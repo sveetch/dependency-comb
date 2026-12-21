@@ -194,12 +194,12 @@ class PackageRequirement(ExportMixin):
         """
         return self.status in VALID_STATUSES
 
-    # @property
-    # def is_loose(self):
-    #     """
-    #     TODO: Express if requirement have a specifier or not
-    #     """
-    #     return str(self.specifier) == ""
+    @property
+    def is_loose(self):
+        """
+        TODO: Express if requirement have a specifier or not
+        """
+        return str(self.specifier) == ""
 
     def get_timesince_resolved_release(self):
         """
