@@ -26,7 +26,8 @@ Development
   "1.12" was considered inferior to "1.9" or even "1.2". Now sorting is accurate on
   version order and this should improve reporting results;
 * Restructured report "Analyzed" table for better readability;
-* Added 'loose' and 'specifier' field to base formatter internal payload for analyzed;
+* Added 'loose' and 'specifier' fields to base formatter internal payload for analyzed;
+* Fixed analyzer to use possible given environment when collecting package releases;
 
 
 Version 0.6.0 - 2026/12/04

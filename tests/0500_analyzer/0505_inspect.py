@@ -61,7 +61,7 @@ from dependency_comb.analyzer import DependenciesAnalyzer
             "boussole ; python_version < \"2.7\"\n"
         ),
         False,
-        {"python_version": "3.4"},
+        {"python_version": "3.9"},
         [
             ("diskette", "diskette", "analyzed"),
             ("-r dev.txt", None, "unsupported-argument"),
@@ -82,7 +82,7 @@ from dependency_comb.analyzer import DependenciesAnalyzer
             "boussole ; python_version < \"2.7\"\n"
         ),
         True,
-        {"python_version": "3.4"},
+        {"python_version": "3.9"},
         [
             ("diskette", "diskette", "analyzed"),
             ("project-composer==0.7.0", "project-composer", "analyzed"),
@@ -123,7 +123,7 @@ def test_statistics(settings):
 
     # With environment, some marker may be rejected and so some package maybe assumed
     # invalid
-    list(analyzer.inspect(source, environment={"python_version": "3.4"}))
+    list(analyzer.inspect(source, environment={"python_version": "3.9"}))
     assert analyzer.statistics == {
         "creation_date": datetime.datetime(2024, 7, 25, 10),
         "packages": {
@@ -135,7 +135,7 @@ def test_statistics(settings):
         },
         "project": {
             "status": "late",
-            "python_version": "3.4",
+            "python_version": "3.9",
         }
     }
 

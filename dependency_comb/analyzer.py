@@ -349,12 +349,16 @@ class DependenciesAnalyzer(RequirementParser):
                     "published_at": published_at,
                 }
 
-    def get_package_data(self, name):
+    def get_package_data(self, name, environment=None):
         """
-        Get package informations (detail and releases)
+        Get package detail and releases information.
 
         Arguments:
             name (string): The package name to search for.
+
+        Keyword Arguments:
+            environment (dict): Optionnal dictionnary of environment variables to use
+                for marker resolution and release triage.
 
         Returns:
             dict: A dictionnary that contain all useful package informations (detail
@@ -375,7 +379,6 @@ class DependenciesAnalyzer(RequirementParser):
             "detail",
         )
         # Then add released versions into detail data
-        # TODO: Environment should be passed to 'format_releases_payload'
         output["versions"] = list(
             self.format_releases_payload(
                 name,
@@ -384,7 +387,8 @@ class DependenciesAnalyzer(RequirementParser):
                     "{}.releases.json".format(name),
                     self.endpoint_releases_detail,
                     "releases",
-                )
+                ),
+                environment=environment
             )
         )
 
@@ -502,7 +506,7 @@ class DependenciesAnalyzer(RequirementParser):
             if item["version"] > target
         ]
 
-    def complete_package_informations(self, requirement):
+    def complete_package_informations(self, requirement, environment=None):
         """
         Set scrapped informations for a ``PackageRequirement`` object.
 
@@ -515,14 +519,16 @@ class DependenciesAnalyzer(RequirementParser):
             requirement (PackageRequirement): The package object where to complete
                 informations.
 
+        Keyword Arguments:
+            environment (dict): Optionnal dictionnary of environment variables to use
+                for marker resolution and release triage.
+
         Returns:
             PackageRequirement: The package object.
         """
         # Proceed only for correctly parsed requirement
         if requirement.status == "parsed":
-            # TODO: Environment should be passed to 'get_package_data' for
-            # 'format_releases_payload'
-            data = self.get_package_data(requirement.name)
+            data = self.get_package_data(requirement.name, environment=environment)
             urls = self.get_package_urls(data)
 
             requirement.status = "analyzed"
@@ -532,15 +538,13 @@ class DependenciesAnalyzer(RequirementParser):
             # Get all elligible releases
             versions = self.get_package_releases(requirement.name, data)
 
-            # NOTE: Should be added as a new field of 'PackageRequirement'
-            # loose = True if not requirement.specifier else False
-
             # Find the highest available release for requirement specifier
             resolved = self.get_latest_specified_release(
                 requirement.specifier,
                 versions
             )
 
+            # Fill resolved version info for requirement source
             if resolved:
                 requirement.resolved_version = resolved["version"]
                 requirement.resolved_published = resolved["published_at"]
@@ -573,9 +577,9 @@ class DependenciesAnalyzer(RequirementParser):
             path (Path): Path of requirement file if available. This is used to avoid
                 circular references and must be an absolute path.
             environment (dict): Optionnal dictionnary of environment variables to use
-                for marker resolution. If environment include ``python_version`` item,
-                it will be assumed to be the project Python version and will be added
-                to the project statistics.
+                for marker resolution and release triage. If environment include
+                ``python_version`` item, it will be assumed to be the project Python
+                version and will be added to the project statistics.
             strict (boolean): If True only the valid requirements (see
                 ``dependency_comb.models.package.PackageRequirement.is_valid``) are
                 returned. Default is False, all requirements are returned and you need
@@ -623,7 +627,10 @@ class DependenciesAnalyzer(RequirementParser):
             for item in chunk:
                 # Perform requests (or cache get) to complete package information from
                 # API
-                pkginfos = self.complete_package_informations(item)
+                pkginfos = self.complete_package_informations(
+                    item,
+                    environment=environment
+                )
 
                 # No matter the 'strict' option, we only append valid packages to
                 # statistics

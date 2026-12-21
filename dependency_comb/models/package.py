@@ -191,13 +191,19 @@ class PackageRequirement(ExportMixin):
         """
         Express if package has been properly parsed and result to a proper package.
         Unsupported syntax or invalid parsing are never considered as valid.
+
+        Returns:
+            boolean: True if requirement is valid, else False.
         """
         return self.status in VALID_STATUSES
 
     @property
     def is_loose(self):
         """
-        TODO: Express if requirement have a specifier or not
+        Express if requirement have a specifier or not.
+
+        Returns:
+            boolean: True if specifier is empty, else False.
         """
         return str(self.specifier) == ""
 
