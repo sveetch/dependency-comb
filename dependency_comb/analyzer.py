@@ -424,24 +424,6 @@ class DependenciesAnalyzer(RequirementParser):
             "repository": repository_url,
         }
 
-    def get_package_releases(self, name, data):
-        """
-        Build a list of released versions from API, patched with some values in useful
-        types.
-
-        TODO: This is probably to merge with 'format_releases_payload' which should
-        already coerce to Version and then apply sorting.
-
-        Arguments:
-            name (string): Parsed package name.
-            data (dict): Dictionnary of package data as retrieved from API.
-
-        Returns:
-            list: List of dictionnary for computed releases sorted ascendant on release
-            number.
-        """
-        return sorted(data["versions"], key=itemgetter("version"))
-
     def get_latest_specified_release(self, specifiers, releases):
         """
         Get the latest release that match given specifier on given release list.
@@ -452,7 +434,7 @@ class DependenciesAnalyzer(RequirementParser):
             specifiers (packaging.SpecifierSet): A specifier set to match against
                 releases.
             releases (list): List of dict for package releases as built from
-                ``DependenciesAnalyzer.get_package_releases()``.
+                ``DependenciesAnalyzer.get_package_data()``.
 
         Returns:
             dict: Return the dictionnary of the highest release version that
@@ -472,7 +454,7 @@ class DependenciesAnalyzer(RequirementParser):
         if not matched:
             return None
 
-        # Last release is the highest version one
+        # Latest release is the highest version one
         return release_index[matched[-1]]
 
     def get_version_lateness(self, target, versions):
@@ -536,7 +518,7 @@ class DependenciesAnalyzer(RequirementParser):
             requirement.repository_url = urls["repository"]
 
             # Get all elligible releases
-            versions = self.get_package_releases(requirement.name, data)
+            versions = sorted(data["versions"], key=itemgetter("version"))
 
             # Find the highest available release for requirement specifier
             resolved = self.get_latest_specified_release(

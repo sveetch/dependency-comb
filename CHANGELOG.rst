@@ -28,6 +28,7 @@ Development
 * Restructured report "Analyzed" table for better readability;
 * Added 'loose' and 'specifier' fields to base formatter internal payload for analyzed;
 * Fixed analyzer to use possible given environment when collecting package releases;
+* Removed useless method 'get_package_releases' from 'DependenciesAnalyzer';
 
 
 Version 0.6.0 - 2026/12/04
