@@ -349,11 +349,13 @@ class DependenciesAnalyzer(RequirementParser):
                     "published_at": published_at,
                 }
 
-    def get_package_data(self, name, environment=None):
+    def get_package_data(self, source, name, environment=None):
         """
         Get package detail and releases information.
 
         Arguments:
+            source (string): The requirement source. This is only used in message in
+                case of error.
             name (string): The package name to search for.
 
         Keyword Arguments:
@@ -369,7 +371,9 @@ class DependenciesAnalyzer(RequirementParser):
         ))
 
         if not name:
-            raise AnalyzerError("Package without name can not be requested.")
+            raise AnalyzerError(
+                "Package without name can not be requested: {}".format(source)
+            )
 
         # First get the package detail
         output = self.get_cache_or_request(
@@ -510,7 +514,11 @@ class DependenciesAnalyzer(RequirementParser):
         """
         # Proceed only for correctly parsed requirement
         if requirement.status == "parsed":
-            data = self.get_package_data(requirement.name, environment=environment)
+            data = self.get_package_data(
+                requirement.source,
+                requirement.name,
+                environment=environment,
+            )
             urls = self.get_package_urls(data)
 
             requirement.status = "analyzed"

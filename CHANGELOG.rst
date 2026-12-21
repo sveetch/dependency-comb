@@ -29,6 +29,9 @@ Development
 * Added 'loose' and 'specifier' fields to base formatter internal payload for analyzed;
 * Fixed analyzer to use possible given environment when collecting package releases;
 * Removed useless method 'get_package_releases' from 'DependenciesAnalyzer';
+* Included requirement 'source' value in error message when
+  'DependenciesAnalyzer.package_data' receive an empty name (which should never occur
+  practically);
 
 
 Version 0.6.0 - 2026/12/04

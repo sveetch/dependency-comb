@@ -60,7 +60,7 @@ def test_get_latest_specified_release(settings, source, expected):
     analyzer = DependenciesAnalyzer(cachedir=cachedir)
 
     pkg = PackageRequirement(source)
-    data = analyzer.get_package_data(pkg.name)
+    data = analyzer.get_package_data(source, pkg.name)
     versions = sorted(data["versions"], key=itemgetter("version"))
 
     assert analyzer.get_latest_specified_release(pkg.specifier, versions) == expected

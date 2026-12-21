@@ -81,7 +81,7 @@ def test_get_package_data_from_cache(caplog, settings):
     cachedir = settings.fixtures_path / "api_cache"
     analyzer = DependenciesAnalyzer(cachedir=cachedir)
 
-    payload = analyzer.get_package_data("diskette")
+    payload = analyzer.get_package_data("source", "diskette")
 
     assert payload["info"]["name"] == "diskette"
     # We can safely assert on version since it should have been frozen in cache and

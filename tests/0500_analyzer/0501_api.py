@@ -19,7 +19,7 @@ def test_get_package_data_invalid_name():
     analyzer = DependenciesAnalyzer(api_pause=None)
 
     with pytest.raises(AnalyzerAPIError) as excinfo:
-        analyzer.get_package_data("combabcdenope")
+        analyzer.get_package_data("source", "combabcdenope")
 
     assert str(excinfo.value) == (
         "API responded a 404 error, package name 'combabcdenope' is probably invalid "
@@ -37,7 +37,7 @@ def test_get_package_data_from_api():
 
     # Currently the analyzer does not check for response status. It should do it
     # instead of coercing any response to json that lead to missunderstood issue
-    payload = analyzer.get_package_data("project-composer")
+    payload = analyzer.get_package_data("source", "project-composer")
 
     assert payload["info"]["name"] == "project-composer"
     assert payload["info"]["home_page"] == "https://github.com/sveetch/project-composer"
