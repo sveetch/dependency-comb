@@ -3,8 +3,8 @@
 Changelog
 =========
 
-Development
-***********
+Version 0.6.1 - 2026/12/21
+**************************
 
 * Updated documentation for better structure and more explanations;
 * Removed 'humanize' library that was causing issue with our large Python support;
