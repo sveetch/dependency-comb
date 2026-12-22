@@ -6,8 +6,8 @@ from freezegun import freeze_time
 
 from packaging.requirements import Marker, Requirement, SpecifierSet
 
-from dependency_comb.exceptions import RequirementParserError
-from dependency_comb.parser import RequirementParser
+from dependency_comb.exceptions import RequirementsParserError
+from dependency_comb.parser import RequirementsParser
 from dependency_comb.utils.jsons import ExtendedJsonEncoder
 
 
@@ -19,7 +19,7 @@ def test_from_file(settings):
     """
     sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     basepath, results = parser.parse_requirements(
         sample_source,
@@ -42,7 +42,7 @@ def test_from_file_without_basepath(settings):
     """
     sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     basepath, results = parser.parse_requirements(sample_source)
 
@@ -62,7 +62,7 @@ def test_from_string(settings):
     """
     sample_source = settings.requirements_path / "complete.txt"
     expected = settings.fixtures_path / "parsed/complete.json"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     # NOTE: Neutralize 'origin' field from expected data
     expected_no_basepath = []
@@ -91,7 +91,7 @@ def test_markers(settings):
         "bar ; os_name == \"linux\"\n"
         "nope ; platform_system == \"plop\"\n"
     )
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     basepath, results = parser.parse_requirements(sample_source, environment={
         "python_version": "3.0",
@@ -133,7 +133,7 @@ def test_includes(settings):
     TODO: Another one for inclusion absolute path
     """
     sample_source = settings.fixtures_path / "nested_requirements/base.txt"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     basepath, results = parser.parse_requirements(
         sample_source.read_text(),
@@ -174,14 +174,14 @@ def test_includes(settings):
 
 def test_include_notfound(settings):
     """
-    A RequirementParserError exception should be raised with a proper message when
+    A RequirementsParserError exception should be raised with a proper message when
     included source file is not found.
     """
     sample_source = settings.fixtures_path / "nested_requirements/base.txt"
     included_source = settings.fixtures_path / "dev.txt"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
-    with pytest.raises(RequirementParserError) as excinfo:
+    with pytest.raises(RequirementsParserError) as excinfo:
         parser.parse_requirements(
             sample_source.read_text(),
             basepath=settings.fixtures_path,
@@ -198,7 +198,7 @@ def test_include_absolute_path(settings, tmp_path):
 
     However they don't display well because they are still relativized to basepath.
     """
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     # Build sample directory structure
     foo_path = tmp_path / "foo"
@@ -274,7 +274,7 @@ def test_include_path_outside_basepath(settings, tmp_path):
     Inclusion path resolution should work even when path is outside basepath, in
     this case the path should be resolved with some '../'.
     """
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     # Build sample directory structure
     foo_path = tmp_path / "foo"
@@ -349,9 +349,9 @@ def test_circular(settings):
     an error.
     """
     sample_source = settings.fixtures_path / "nested_requirements/circular_parent.txt"
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
-    with pytest.raises(RequirementParserError) as excinfo:
+    with pytest.raises(RequirementsParserError) as excinfo:
         parser.parse_requirements(
             sample_source,
             basepath=settings.fixtures_path / "nested_requirements",
@@ -424,7 +424,7 @@ def test_parse_duplicates(settings, lines, expected):
     Method should detect duplicate, mark them in status and initial requirement
     occurence may be updated from duplicates specifiers.
     """
-    parser = RequirementParser()
+    parser = RequirementsParser()
     basepath, requirements = parser.parse_requirements("\n".join(lines))
     results = [(v.name, str(v.specifier), v.status) for v in requirements]
     assert results == expected
@@ -435,14 +435,14 @@ def test_parse_duplicates_error(settings):
     Parser should raise an error in cases of duplicate requirements with a
     specifier conflict.
     """
-    parser = RequirementParser()
+    parser = RequirementsParser()
 
     lines = [
         "Django<5",
         "emencia-django-staticpages",
         "Django>5.2",
     ]
-    with pytest.raises(RequirementParserError) as excinfo:
+    with pytest.raises(RequirementsParserError) as excinfo:
         parser.parse_requirements("\n".join(lines))
 
     assert str(excinfo.value) == (

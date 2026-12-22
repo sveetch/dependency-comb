@@ -4,7 +4,7 @@ import os
 
 from pathlib import Path
 
-from .exceptions import RequirementParserError
+from .exceptions import RequirementsParserError
 from .models import PackageRequirement
 from . import __pkgname__
 
@@ -12,7 +12,7 @@ from . import __pkgname__
 logger = logging.getLogger(__pkgname__)
 
 
-class RequirementParser:
+class RequirementsParser:
     """
     Parse a 'Requirement file' to resolve each lines as a ``PackageRequirement`` object.
 
@@ -40,7 +40,7 @@ class RequirementParser:
                 to resolve inclusion path.
 
         Raises:
-            RequirementParserError: If resolved path does not exists. This is commonly
+            RequirementsParserError: If resolved path does not exists. This is commonly
                 either for is badly resolved (because of a wrong basepath) or if
                 resolved path does not exists.
 
@@ -60,7 +60,7 @@ class RequirementParser:
             requirement_path = Path(parts[1])
 
         if not requirement_path.exists():
-            raise RequirementParserError(
+            raise RequirementsParserError(
                 "Unable to find included source: {}".format(requirement_path)
             )
 
@@ -100,7 +100,7 @@ class RequirementParser:
                     "File '{current}' try to include the parent file "
                     "'{include}' that would lead to a circular reference."
                 )
-                raise RequirementParserError(
+                raise RequirementsParserError(
                     msg.format(
                         current=crumb.relative_to(basepath),
                         include=inclusion_path.relative_to(basepath),
@@ -125,7 +125,7 @@ class RequirementParser:
             package (PackageRequirement):
 
         Raises:
-            RequirementParserError: In case of conflict with specifier.
+            RequirementsParserError: In case of conflict with specifier.
 
         Returns:
             boolean: Returns True if package is a duplicate of a previously parsed one
@@ -158,7 +158,7 @@ class RequirementParser:
                     "version '{current}' in conflict with initial requirement "
                     "version '{initial}'."
                 )
-                raise RequirementParserError(
+                raise RequirementsParserError(
                     msg.format(
                         lineno=package.lineno,
                         name=package.name,

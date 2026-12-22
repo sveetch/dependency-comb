@@ -94,7 +94,7 @@ class RestructuredTextFormatter(BaseStringFormatter):
             colalign=("left", "left", "center", "left"),
         ))
 
-    def build_errors_table(self, items):
+    def build_failures_table(self, items):
         """
         Build the information table for failed requirements analyze.
 

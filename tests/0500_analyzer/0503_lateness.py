@@ -4,7 +4,7 @@ from freezegun import freeze_time
 
 from packaging.version import Version
 
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 
 
 @freeze_time("2024-10-25 10:00:00")
@@ -15,7 +15,7 @@ def test_get_version_lateness(settings):
 
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     versions = [
         {"version": Version("1.0.0"), "published_at": datetime.datetime(2020, 3, 11)},

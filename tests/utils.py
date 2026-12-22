@@ -4,7 +4,7 @@ from os import getenv
 import pytest
 from freezegun import freeze_time
 
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 
 
 # The environment variable name to enable API usage (with value 'true')
@@ -59,7 +59,7 @@ def analyze_builder(settings, filename):
     Returns:
         namedtuple: A nametuple including analyzed packages and analyze statistics.
     """
-    analyzer = DependenciesAnalyzer(cachedir=settings.apicache_path)
+    analyzer = RequirementsAnalyzer(cachedir=settings.apicache_path)
 
     requirements_path = settings.fixtures_path / "requirements" / filename
 

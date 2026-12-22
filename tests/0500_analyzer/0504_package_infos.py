@@ -8,7 +8,7 @@ from freezegun import freeze_time
 from packaging.requirements import Requirement, SpecifierSet
 from packaging.version import Version
 
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 from dependency_comb.models.package import PackageRequirement
 
 
@@ -57,7 +57,7 @@ def test_get_latest_specified_release(settings, source, expected):
     Method should return the latest release matching specifier if any else None.
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     pkg = PackageRequirement(source)
     data = analyzer.get_package_data(source, pkg.name)
@@ -72,7 +72,7 @@ def test_get_package_urls(settings):
     data when useful infos are available.
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     assert analyzer.get_package_urls({}) == {"package": None, "repository": None}
 
@@ -111,7 +111,7 @@ def test_complete_package_informations_with_requirement(settings):
     requirement specifiers that lead to a proper lateness computation.
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     pkg = PackageRequirement("diskette>=0.1.0,<0.3.4")
     analyzer.complete_package_informations(pkg)
@@ -163,7 +163,7 @@ def test_complete_package_informations_without_requirement(settings):
     elligible package version is assumed to be latest released one).
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     pkg = PackageRequirement("diskette")
     analyzer.complete_package_informations(pkg)
@@ -184,7 +184,7 @@ def test_complete_package_informations_with_younger_requirement(settings):
     latest version can be found and lateness will be empty.
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     pkg = PackageRequirement("diskette>0.4.0")
     analyzer.complete_package_informations(pkg)
@@ -205,7 +205,7 @@ def test_pkg_status(settings):
     package object express validity through a property "is_valid"
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     # Valid loose
     pkg = PackageRequirement("diskette")
@@ -222,7 +222,7 @@ def test_pkg_status(settings):
     assert pkg.is_valid is False
 
     # Invalid unsupported argument (inclusion is not directly supported from model
-    # parser or analyzer, only in RequirementParser)
+    # parser or analyzer, only in RequirementsParser)
     pkg = PackageRequirement("-r dev.txt")
     analyzer.complete_package_informations(pkg)
     assert pkg.name is None

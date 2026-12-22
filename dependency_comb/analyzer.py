@@ -11,7 +11,7 @@ from packaging.utils import canonicalize_name
 from pypi_simple import parse_filename, UnparsableFilenameError
 
 from .exceptions import AnalyzerError, AnalyzerAPIError
-from .parser import RequirementParser
+from .parser import RequirementsParser
 from .utils.lists import split_to_chunks
 from .utils.dates import parse_pypi_date
 from . import __pkgname__, __version__
@@ -20,7 +20,7 @@ from . import __pkgname__, __version__
 logger = logging.getLogger(__pkgname__)
 
 
-class DependenciesAnalyzer(RequirementParser):
+class RequirementsAnalyzer(RequirementsParser):
     """
     Analyzer to get and compute package informations from Pypi for requirements.
 
@@ -44,7 +44,7 @@ class DependenciesAnalyzer(RequirementParser):
         allowed_distribution_formats (tuple): A list of distribution types allowed for
             releases. Distribution types not in this list will be ignored when
             collecting releases. Default value comes from
-            ``DependenciesAnalyzer.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS``.
+            ``RequirementsAnalyzer.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS``.
     Attributes:
         PACKAGE_DETAIL_ENDPOINT (string): Template string to build URL to the Pypi
             JSON API to get package details.
@@ -267,7 +267,7 @@ class DependenciesAnalyzer(RequirementParser):
           ``requires-python`` value, the first must be allowed by the latter;
         * Yanked releases are ignored;
         * Distribution format must be allowed in attribute
-          ``DependenciesAnalyzerallowed_distribution_formats`` else the release is
+          ``RequirementsAnalyzerallowed_distribution_formats`` else the release is
           ignored;
         * Pre releases and development releases are ignored;
         * If a release has a version that has already be stored from a previous
@@ -438,7 +438,7 @@ class DependenciesAnalyzer(RequirementParser):
             specifiers (packaging.SpecifierSet): A specifier set to match against
                 releases.
             releases (list): List of dict for package releases as built from
-                ``DependenciesAnalyzer.get_package_data()``.
+                ``RequirementsAnalyzer.get_package_data()``.
 
         Returns:
             dict: Return the dictionnary of the highest release version that
@@ -497,7 +497,7 @@ class DependenciesAnalyzer(RequirementParser):
         Set scrapped informations for a ``PackageRequirement`` object.
 
         Commonly, PackageRequirement object given to this method comes from
-        ``RequirementParser.parse_requirements()`` which only care about parsing
+        ``RequirementsParser.parse_requirements()`` which only care about parsing
         requirement line (to get name, specifier, url, etc..). And this method exists
         to complete PackageRequirement object with informations from API.
 
@@ -583,7 +583,7 @@ class DependenciesAnalyzer(RequirementParser):
         Returns:
             iterator: Iterator of PackageRequirement objects computed for given
             requirements. Once iterator has been consumed, some statistics will be
-            available in ``DependenciesAnalyzer.statistics`` attribute.
+            available in ``RequirementsAnalyzer.statistics`` attribute.
         """
         environment = environment or {}
 

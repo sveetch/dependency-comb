@@ -6,7 +6,7 @@ from dependency_comb.formatting import RestructuredTextFormatter
 from dependency_comb.models.package import PackageRequirement
 
 
-def test_build_errors_table():
+def test_build_failures_table():
     """
     Ensure all error cases are well formatted.
 
@@ -14,7 +14,7 @@ def test_build_errors_table():
     """
     formatter = RestructuredTextFormatter()
 
-    output = formatter.build_errors_table([
+    output = formatter.build_failures_table([
         PackageRequirement("./downloads/numpy-1.9.2-cp34-none-win32.whl"),
         PackageRequirement("-z foo"),
         PackageRequirement("~@àlà"),

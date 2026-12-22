@@ -10,6 +10,9 @@ Development
   Pypi) is considered as invalid;
 * Improved formatters internal to remove an useless loop on data;
 * Added missing "Origin" column in failures table from Rich formatter;
+* Renamed 'build_errors_table' to 'build_failures_table';
+* Renamed 'RequirementParser' to 'RequirementsParser';
+* Renamed 'DependenciesAnalyzer' to 'RequirementsAnalyzer';
 
 
 Version 0.6.1 - 2026/12/21

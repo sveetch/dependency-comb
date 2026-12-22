@@ -1,7 +1,7 @@
 import logging
 
 from dependency_comb import __pkgname__
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 
 
 def test_get_cache_or_request_cached(caplog, settings):
@@ -11,7 +11,7 @@ def test_get_cache_or_request_cached(caplog, settings):
     caplog.set_level(logging.DEBUG)
 
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     # Dummy function that won't be called
     def fake(name):
@@ -41,7 +41,7 @@ def test_get_cache_or_request_requested(caplog, settings, tmp_path):
     """
     caplog.set_level(logging.DEBUG)
 
-    analyzer = DependenciesAnalyzer(cachedir=tmp_path)
+    analyzer = RequirementsAnalyzer(cachedir=tmp_path)
 
     # Fake response object to simulate requests.Response and avoid a real request
     class FakeResponse:
@@ -79,7 +79,7 @@ def test_get_package_data_from_cache(caplog, settings):
     caplog.set_level(logging.DEBUG)
 
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     payload = analyzer.get_package_data("source", "diskette")
 

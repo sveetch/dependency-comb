@@ -126,7 +126,7 @@ class BaseFormatter:
             )
         )
 
-    def build_errors_table(self, items):
+    def build_failures_table(self, items):
         """
         Build the information table for failed requirements analyze.
 
@@ -200,7 +200,7 @@ class BaseFormatter:
             failed=(
                 []
                 if with_failures is False
-                else self.build_errors_table(failed)
+                else self.build_failures_table(failed)
             ),
         )
 

@@ -6,7 +6,7 @@ import pytest
 from packaging.version import Version
 
 from dependency_comb import __pkgname__
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 
 
 @pytest.mark.parametrize("name, filename, expected", [
@@ -22,7 +22,7 @@ def test_get_distribution_version_valid(name, filename, expected):
     """
     Method should extract the correct version number from given distribution filename.
     """
-    analyzer = DependenciesAnalyzer()
+    analyzer = RequirementsAnalyzer()
     version, dist_type = analyzer.get_distribution_version(name, filename)
     assert version == Version(expected)
 
@@ -37,7 +37,7 @@ def test_get_distribution_version_invalid(name, filename, expected, caplog):
     """
     caplog.set_level(logging.DEBUG)
 
-    analyzer = DependenciesAnalyzer()
+    analyzer = RequirementsAnalyzer()
     version, dist_type = analyzer.get_distribution_version(name, filename)
     assert version is None
     assert dist_type == "invalid"
@@ -109,7 +109,7 @@ def test_format_releases_payload(settings):
         ]
     }
 
-    analyzer = DependenciesAnalyzer(allowed_distribution_formats=allowed_formats)
+    analyzer = RequirementsAnalyzer(allowed_distribution_formats=allowed_formats)
     results = list(
         analyzer.format_releases_payload("foo-bar", payload, environment=env)
     )

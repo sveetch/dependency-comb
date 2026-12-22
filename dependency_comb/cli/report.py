@@ -2,7 +2,7 @@ import json
 import logging
 from pathlib import Path
 
-from ..analyzer import DependenciesAnalyzer
+from ..analyzer import RequirementsAnalyzer
 from ..compat.click_support import click
 from ..exceptions import DependencyCombError, FormatterEmptyContentError
 from ..formatting import DEFAULT_FORMAT, AVAILABLE_FORMATS, output_formatted_content
@@ -168,7 +168,7 @@ def report_command(*args, **parameters):
 
     # Analyze requirements
     try:
-        analyzer = DependenciesAnalyzer(
+        analyzer = RequirementsAnalyzer(
             cachedir=cachedir,
             api_chunk=api_chunk,
             api_pause=api_pause,

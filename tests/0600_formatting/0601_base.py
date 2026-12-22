@@ -97,13 +97,13 @@ def test_build_duplicates_table(complete_analyze):  # noqa: F811
 
 
 @freeze_time("2024-07-25 10:00:00")
-def test_build_errors_table(complete_analyze):  # noqa: F811
+def test_build_failures_table(complete_analyze):  # noqa: F811
     """
     Method should build a list of dictionnaries for given items.
     """
     formatter = BaseFormatter()
 
-    output = formatter.build_errors_table([
+    output = formatter.build_failures_table([
         v
         for v in complete_analyze.packages
         if v.status not in ("analyzed", "duplicated")

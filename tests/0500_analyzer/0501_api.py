@@ -1,6 +1,6 @@
 import pytest
 
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 from dependency_comb.exceptions import AnalyzerAPIError
 
 from tests.utils import skip_api_condition
@@ -16,7 +16,7 @@ def test_get_package_data_invalid_name():
     Request to API with a non existing package name should lead to an error from
     API
     """
-    analyzer = DependenciesAnalyzer(api_pause=None)
+    analyzer = RequirementsAnalyzer(api_pause=None)
 
     with pytest.raises(AnalyzerAPIError) as excinfo:
         analyzer.get_package_data("source", "combabcdenope")
@@ -33,7 +33,7 @@ def test_get_package_data_from_api():
     """
     Request to API for given package name should return proper JSON payload.
     """
-    analyzer = DependenciesAnalyzer(api_pause=None)
+    analyzer = RequirementsAnalyzer(api_pause=None)
 
     # Currently the analyzer does not check for response status. It should do it
     # instead of coercing any response to json that lead to missunderstood issue

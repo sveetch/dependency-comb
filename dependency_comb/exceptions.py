@@ -41,7 +41,7 @@ class AnalyzerAPIError(DependencyCombError):
         super().__init__(*args, **kwargs)
 
 
-class RequirementParserError(DependencyCombError):
+class RequirementsParserError(DependencyCombError):
     """
     When parser encounter invalid syntax on given content.
     """

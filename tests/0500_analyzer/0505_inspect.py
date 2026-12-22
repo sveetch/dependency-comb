@@ -4,7 +4,7 @@ import pytest
 
 from freezegun import freeze_time
 
-from dependency_comb.analyzer import DependenciesAnalyzer
+from dependency_comb.analyzer import RequirementsAnalyzer
 
 
 @pytest.mark.parametrize("source, strict, environment, expected", [
@@ -96,7 +96,7 @@ def test_inspect(settings, source, strict, environment, expected):
     from given requirements and possible strict option and possible environment.
     """
     cachedir = settings.fixtures_path / "api_cache"
-    analyzer = DependenciesAnalyzer(cachedir=cachedir)
+    analyzer = RequirementsAnalyzer(cachedir=cachedir)
 
     packages = analyzer.inspect(source, environment=environment, strict=strict)
 
@@ -119,7 +119,7 @@ def test_statistics(settings):
         "boussole ; python_version < \"2.7\"\n"
     )
 
-    analyzer = DependenciesAnalyzer(cachedir=(settings.fixtures_path / "api_cache"))
+    analyzer = RequirementsAnalyzer(cachedir=(settings.fixtures_path / "api_cache"))
 
     # With environment, some marker may be rejected and so some package maybe assumed
     # invalid
