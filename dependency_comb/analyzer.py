@@ -528,7 +528,7 @@ class DependenciesAnalyzer(RequirementParser):
             # Get all elligible releases
             versions = sorted(data["versions"], key=itemgetter("version"))
 
-            # Find the highest available release for requirement specifier
+            # Resolve requirement specifier against available releases
             resolved = self.get_latest_specified_release(
                 requirement.specifier,
                 versions
@@ -538,6 +538,9 @@ class DependenciesAnalyzer(RequirementParser):
             if resolved:
                 requirement.resolved_version = resolved["version"]
                 requirement.resolved_published = resolved["published_at"]
+            # Mark requirement that can be resolved from available releases
+            else:
+                requirement.status = "unresolved"
 
             # Highest (by version) release
             requirement.highest_version = versions[-1]["version"]
@@ -651,6 +654,7 @@ class DependenciesAnalyzer(RequirementParser):
             )
 
             # Set project status according to final stats
+            # TODO: More package status according to failures/duplicated/looses
             self.statistics["project"]["status"] = "healthy"
             if self.statistics["packages"]["lates"]:
                 self.statistics["project"]["status"] = "late"

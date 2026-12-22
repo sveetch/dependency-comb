@@ -12,15 +12,16 @@ from ..utils.humanizer import timesince
 
 
 STATUS_LABELS = {
-    "parsed": "Parsed requirement syntax",
     "analyzed": "Analyzed package informations",
+    "duplicated": "Duplicate package requirement",
+    "invalid": "Invalid syntax",
+    "parsed": "Parsed requirement syntax",
+    "marker-reject": "Rejected by marker evaluation against given environment",
+    "unknown": "Unexpected failure",
+    "unresolved": "Requirement can not be resolved to an available release",
     "unsupported-argument": "Unsupported Pip argument",
     "unsupported-localpath": "Local package is not supported",
     "unsupported-url": "Direct package URL is not supported",
-    "invalid": "Invalid syntax",
-    "marker-reject": "Rejected by marker evaluation against given environment",
-    "duplicated": "Duplicate package requirement",
-    "unknown": "Unexpected failure",
 }
 
 VALID_STATUSES = ("parsed", "analyzed")
@@ -82,14 +83,16 @@ class PackageRequirement(ExportMixin):
             * ``duplicated``: When the package requirement has already been parsed
               previously from another line. The requirement won't be analyzed but its
               specifier may update the specifier of the initial requirement occurence;
+            * ``unresolved``: requirement has been parsed but specifier can not match
+              any available release;
             * ``analyzed``: requirement has been parsed and has been processed by
               the Analyzer;
 
             Commonly to get all valid requirements that have been properly analyzed,
             you will just seek for items with status ``analyzed``.
 
-            The status ``duplicated`` and ``analyzed`` are only applied from the
-            analyzer.
+            The status ``unresolved``, ``duplicated`` and ``analyzed`` are only applied
+            from the analyzer.
 
         marker (packaging.markers.Marker): Marker object parsed from source.
         name (string): Package name parsed from source.

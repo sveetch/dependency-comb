@@ -182,8 +182,6 @@ def test_complete_package_informations_with_younger_requirement(settings):
     """
     If specifiers resolve to version higher than releases available on Pypi, no
     latest version can be found and lateness will be empty.
-
-    TODO: It may finally considered as a failure to specify an unexisting release
     """
     cachedir = settings.fixtures_path / "api_cache"
     analyzer = DependenciesAnalyzer(cachedir=cachedir)
@@ -193,7 +191,7 @@ def test_complete_package_informations_with_younger_requirement(settings):
 
     data = pkg.serialize()
     assert data["name"] == "diskette"
-    assert data["status"] == "analyzed"
+    assert data["status"] == "unresolved"
     assert data["highest_version"] == Version("0.3.6")
     assert data["source"] == "diskette>0.4.0"
     assert data["specifier"] == SpecifierSet(">0.4.0")
@@ -201,7 +199,7 @@ def test_complete_package_informations_with_younger_requirement(settings):
     assert data["resolved_version"] is None
 
 
-def test_complete_package_informations_status_check(settings):
+def test_pkg_status(settings):
     """
     Given PackageRequirement object must have a valid status to be processed. Also
     package object express validity through a property "is_valid"
@@ -209,12 +207,22 @@ def test_complete_package_informations_status_check(settings):
     cachedir = settings.fixtures_path / "api_cache"
     analyzer = DependenciesAnalyzer(cachedir=cachedir)
 
-    pkg = PackageRequirement("diskette>0.4.0")
+    # Valid loose
+    pkg = PackageRequirement("diskette")
     analyzer.complete_package_informations(pkg)
     assert pkg.name == "diskette"
     assert pkg.status == "analyzed"
     assert pkg.is_valid is True
 
+    # Invalid unresolved
+    pkg = PackageRequirement("diskette>0.4.0")
+    analyzer.complete_package_informations(pkg)
+    assert pkg.name == "diskette"
+    assert pkg.status == "unresolved"
+    assert pkg.is_valid is False
+
+    # Invalid unsupported argument (inclusion is not directly supported from model
+    # parser or analyzer, only in RequirementParser)
     pkg = PackageRequirement("-r dev.txt")
     analyzer.complete_package_informations(pkg)
     assert pkg.name is None
