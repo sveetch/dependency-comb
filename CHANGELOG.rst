@@ -8,6 +8,8 @@ Development
 
 * Now a requirement which specify an unexisting version (not available in releases from
   Pypi) is considered as invalid;
+* Improved formatters internal to remove an useless loop on data;
+* Added missing "Origin" column in failures table from Rich formatter;
 
 
 Version 0.6.1 - 2026/12/21

@@ -90,7 +90,7 @@ def test_all_env(caplog, settings):
             "source": "requests [security] >= 2.8.1, == 2.8.* ;\n"
             "python_version < \"2.7\"",
             "status": "marker-reject",
-            "resume": "Rejected by marker evaluation against\ngiven environment",
+            "resume": "Rejected by marker evaluation against given environment",
             "lineno": 8,
             "origin": "complete.txt",
         },

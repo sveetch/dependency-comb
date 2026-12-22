@@ -7,6 +7,9 @@ from ..utils.jsons import ExtendedJsonEncoder
 class JSONFormatter(BaseFormatter):
     """
     Format a requirements analyze to a JSON report.
+
+    This works almost like the BaseFormatter except it gather analyzer, duplicated and
+    failures item in their own section.
     """
 
     def build(self, content, with_failures=True, with_duplicates=True):

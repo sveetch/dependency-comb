@@ -1,3 +1,5 @@
+from textwrap import TextWrapper
+
 from rich import box
 from rich.console import Console
 from rich.padding import Padding
@@ -25,9 +27,7 @@ class RichFormatter(BaseStringFormatter):
         Returns:
             rich.table.Table: A Rich table object with successful requirement analyzes.
         """
-        results = super().build_analyzed_table(items)
-
-        if not results:
+        if not items:
             return None
 
         table = Table(
@@ -40,30 +40,22 @@ class RichFormatter(BaseStringFormatter):
             show_lines=True,
         )
 
-        for item in results:
+        for i, item in enumerate(items, start=1):
             table.add_row(
-                str(item["key"]),
-                item["name"],
-                "-" if not item["lateness"] else str(item["lateness"]),
-                # self.get_release_label(
-                #     item["resolved_version"],
-                #     item["resolved_age"]
-                # ),
+                str(i),
+                item.name,
+                "-" if not item.lateness else str(len(item.lateness)),
                 Group(
-                    "[bold]" + str(item["resolved_version"]) + "[bold]",
-                    item["resolved_age"],
+                    "[bold]" + str(item.resolved_version) + "[bold]",
+                    item.get_timesince_resolved_release(),
                 ),
-                # self.get_release_label(
-                #     item["latest_version"],
-                #     item["latest_age"]
-                # ),
                 Group(
-                    "[bold]" + str(item["latest_version"]) + "[bold]",
-                    item["latest_age"]
+                    "[bold]" + str(item.highest_version) + "[bold]",
+                    item.get_timesince_highest_release(),
                 ),
                 style=(
                     None
-                    if not item["lateness"]
+                    if not item.lateness
                     else Style(color="yellow")
                 ),
             )
@@ -82,10 +74,10 @@ class RichFormatter(BaseStringFormatter):
         Returns:
             rich.table.Table: A Rich table object with duplicated requirements.
         """
-        results = super().build_duplicates_table(items)
-
-        if not results:
+        if not items:
             return None
+
+        wrapper = TextWrapper(width=40, max_lines=2, placeholder="")
 
         table = Table(
             "#",
@@ -97,17 +89,17 @@ class RichFormatter(BaseStringFormatter):
             show_lines=True,
         )
 
-        for item in results:
+        for i, item in enumerate(items, start=1):
             table.add_row(
-                str(item["key"]),
-                (
-                    "<string>:{}".format(item["lineno"])
-                    if not item["origin"]
-                    else "{}:{}".format(item["origin"], item["lineno"])
+                str(i),
+                wrapper.fill(
+                    "<string>:{}".format(item.lineno)
+                    if not item.origin
+                    else "{}:{}".format(item.origin, item.lineno)
                 ),
-                item["name"],
-                str(item["specifier"] or "-"),
-                item["source"],
+                item.name,
+                str(item.specifier or "-"),
+                wrapper.fill(item.source),
             )
 
         return table
@@ -124,13 +116,14 @@ class RichFormatter(BaseStringFormatter):
         Returns:
             rich.table.Table: A Rich table object with failed requirement analyzes.
         """
-        results = super().build_errors_table(items)
-
-        if not results:
+        if not items:
             return None
+
+        wrapper = TextWrapper(width=40, max_lines=2, placeholder="")
 
         table = Table(
             "#",
+            "Origin",
             "Source",
             "Status",
             "Resume",
@@ -138,12 +131,17 @@ class RichFormatter(BaseStringFormatter):
             show_lines=True,
         )
 
-        for item in results:
+        for i, item in enumerate(items, start=1):
             table.add_row(
-                str(item["key"]),
-                item["source"],
-                item["status"],
-                item["resume"],
+                str(i),
+                wrapper.fill(
+                    "<string>:{}".format(item.lineno)
+                    if not item.origin
+                    else "{}:{}".format(item.origin, item.lineno)
+                ),
+                wrapper.fill(item.source),
+                item.status,
+                self.get_failure_resume(item),
             )
 
         return table

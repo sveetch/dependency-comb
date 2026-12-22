@@ -21,7 +21,8 @@ class BaseFormatter:
     """
     Base formatter abstract.
 
-    This formatter output Python objects and write them to JSON.
+    This formatter output Python objects and write them to JSON, it won't be available
+    in report formatter.
 
     Formatters intended to output string would rather prefer to inherit from
     ``BaseStringFormatter``.
@@ -60,22 +61,6 @@ class BaseFormatter:
         else:
             klass(content)
 
-    def get_release_label(self, version, age, empty_label="Latest"):
-        """
-        Return the release label for a requirement.
-
-        Arguments:
-            item (dict): The requirement dictionnary.
-
-        Returns:
-            string: If either version or age are null, the empty_label value is
-            returned. Else it will return a string joining version and age.
-        """
-        if not version or not age:
-            return empty_label
-
-        return "{} - {} ago".format(version, age.capitalize())
-
     def build_analyzed_table(self, items):
         """
         Build the information table for properly analyzed requirements.
@@ -88,11 +73,8 @@ class BaseFormatter:
         Returns:
             list: A list of dictionnaries for each processed items.
         """
-        rows = []
-
-        for i, item in enumerate(items, start=1):
-            # Append column data to the requirement row
-            rows.append({
+        return [
+            {
                 "key": i,
                 "name": item.name,
                 "source": item.source,
@@ -105,9 +87,9 @@ class BaseFormatter:
                 "latest_age": item.get_timesince_highest_release(),
                 "lineno": item.lineno,
                 "origin": item.origin,
-            })
-
-        return rows
+            }
+            for i, item in enumerate(items, start=1)
+        ]
 
     def build_duplicates_table(self, items):
         """
@@ -120,27 +102,38 @@ class BaseFormatter:
         Returns:
             list: A list of dictionnaries for each processed items.
         """
-        rows = []
-
-        for i, item in enumerate(items, start=1):
-            rows.append({
+        return [
+            {
                 "key": i,
                 "name": item.name,
                 "source": item.source,
                 "specifier": item.specifier,
                 "lineno": item.lineno,
                 "origin": item.origin,
-            })
+            }
+            for i, item in enumerate(items, start=1)
+        ]
 
-        return rows
+    def get_failure_resume(self, item):
+        return (
+            # Human label for failure status
+            STATUS_LABELS.get(item.status, STATUS_LABELS["unknown"])
+            # Append parsing error message for invalid status
+            + (
+                ": {}".format(item.parsing_error)
+                if item.status == "invalid"
+                else ""
+            )
+        )
 
     def build_errors_table(self, items):
         """
         Build the information table for failed requirements analyze.
 
         Because failures can have some long string (url, error reason, etc..), source
-        and resume are wrapped on two lines if they are over 40 characters, it means
-        a string of +80 characters will be cut to 80.
+        and resume are wrapped on two lines if they are over 40 characters and
+        truncated if over 80 characters. This means a string of +80 characters will be
+        cut to exactly 80.
 
         Arguments:
             items (list): List of PackageRequirement objects as returned from Analyzer
@@ -151,27 +144,19 @@ class BaseFormatter:
             ``source`` and ``resume`` will be wrapped to fit on line of 40 characters
             max and only for two lines (all other lines are replaced with an elipsis).
         """
-        rows = []
         wrapper = TextWrapper(width=40, max_lines=2, placeholder="")
-        default_label = STATUS_LABELS["unknown"]
 
-        for i, item in enumerate(items, start=1):
-            status = item.status
-
-            resume = STATUS_LABELS.get(status, default_label)
-            if status == "invalid":
-                resume += ": {}".format(item.parsing_error)
-
-            rows.append({
+        return [
+            {
                 "key": i,
                 "source": wrapper.fill(item.source),
-                "status": status,
-                "resume": wrapper.fill(resume),
+                "status": item.status,
+                "resume": self.get_failure_resume(item),
                 "lineno": item.lineno,
                 "origin": item.origin,
-            })
-
-        return rows
+            }
+            for i, item in enumerate(items, start=1)
+        ]
 
     def build(self, content, with_failures=True, with_duplicates=True):
         """

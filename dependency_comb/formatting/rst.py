@@ -1,4 +1,5 @@
 from tabulate import tabulate
+from textwrap import TextWrapper
 
 from .base import BaseStringFormatter
 
@@ -16,36 +17,26 @@ class RestructuredTextFormatter(BaseStringFormatter):
                 given items should have a status "analyzed".
 
         Returns:
-            string: An ASCII table built from given items.
+            string: An RestructuredText table built from given items.
         """
-        results = super().build_analyzed_table(items)
-
-        if not results:
-            return
+        if not items:
+            return ""
 
         rows = [
             [
-                item["key"],
-                item["name"],
-                "-" if not item["lateness"] else str(item["lateness"]),
-                # self.get_release_label(
-                #     item["resolved_version"],
-                #     item["resolved_age"]
-                # ),
+                i,
+                item.name,
+                "-" if not item.lateness else str(len(item.lateness)),
                 "{}\n{}".format(
-                    str(item["resolved_version"]),
-                    item["resolved_age"],
+                    str(item.resolved_version),
+                    item.get_timesince_resolved_release(),
                 ),
-                # self.get_release_label(
-                #     item["latest_version"],
-                #     item["latest_age"]
-                # ),
                 "{}\n{}".format(
-                    str(item["latest_version"]),
-                    item["latest_age"]
+                    str(item.highest_version),
+                    item.get_timesince_highest_release(),
                 ),
             ]
-            for item in results
+            for i, item in enumerate(items, start=1)
         ]
 
         head = "\n" + "Analyzed" + "\n" + ("*" * len("Analyzed")) + "\n\n"
@@ -72,26 +63,26 @@ class RestructuredTextFormatter(BaseStringFormatter):
                 given items should have a status "duplicated".
 
         Returns:
-            string: An ASCII table built from given items.
+            string: An RestructuredText table built from given items.
         """
-        results = super().build_duplicates_table(items)
-
-        if not results:
+        if not items:
             return ""
+
+        wrapper = TextWrapper(width=40, max_lines=2, placeholder="")
 
         rows = [
             [
-                item["key"],
-                (
-                    "<string>:{}".format(item["lineno"])
-                    if not item["origin"]
-                    else "{}:{}".format(item["origin"], item["lineno"])
+                i,
+                wrapper.fill(
+                    "<string>:{}".format(item.lineno)
+                    if not item.origin
+                    else "{}:{}".format(item.origin, item.lineno)
                 ),
-                item["name"],
-                item["specifier"] or "-",
-                item["source"],
+                item.name,
+                item.specifier or "-",
+                wrapper.fill(item.source),
             ]
-            for item in results
+            for i, item in enumerate(items, start=1)
         ]
 
         head = "\nDuplicated" + "\n" + ("*" * len("Duplicated")) + "\n\n"
@@ -99,13 +90,7 @@ class RestructuredTextFormatter(BaseStringFormatter):
         return head + str(tabulate(
             rows,
             tablefmt="grid",
-            headers=[
-                "#",
-                "Origin",
-                "Name",
-                "Version",
-                "Source",
-            ],
+            headers=["#", "Origin", "Name", "Version", "Source"],
             colalign=("left", "left", "center", "left"),
         ))
 
@@ -118,26 +103,26 @@ class RestructuredTextFormatter(BaseStringFormatter):
                 items could have various status except 'analyzed' and 'duplicated'.
 
         Returns:
-            string: An ASCII table built from given items.
+            string: A RestructuredText table built from given items.
         """
-        results = super().build_errors_table(items)
-
-        if not results:
+        if not items:
             return ""
+
+        wrapper = TextWrapper(width=40, max_lines=2, placeholder="")
 
         rows = [
             [
-                item["key"],
-                (
-                    "<string>:{}".format(item["lineno"])
-                    if not item["origin"]
-                    else "{}:{}".format(item["origin"], item["lineno"])
+                i,
+                wrapper.fill(
+                    "<string>:{}".format(item.lineno)
+                    if not item.origin
+                    else "{}:{}".format(item.origin, item.lineno)
                 ),
-                item["source"],
-                item["status"],
-                item["resume"],
+                wrapper.fill(item.source),
+                item.status,
+                self.get_failure_resume(item),
             ]
-            for item in results
+            for i, item in enumerate(items, start=1)
         ]
 
         head = "\nFailures" + "\n" + ("*" * len("Failures")) + "\n\n"
