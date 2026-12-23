@@ -13,6 +13,8 @@ Development
 * Renamed 'build_errors_table' to 'build_failures_table';
 * Renamed 'RequirementParser' to 'RequirementsParser';
 * Renamed 'DependenciesAnalyzer' to 'RequirementsAnalyzer';
+* Project statistics from report now have possible status 'healthy', 'warnings',
+  'critical' and added statistic item 'incidents';
 
 
 Version 0.6.1 - 2026/12/21

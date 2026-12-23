@@ -104,7 +104,7 @@ def test_inspect(settings, source, strict, environment, expected):
 
 
 @freeze_time("2024-07-25 10:00:00")
-def test_statistics(settings):
+def test_statistics_critical(settings):
     """
     Once all packages have been enumerated from inspect, statistics should have been
     correctly computed.
@@ -134,8 +134,9 @@ def test_statistics(settings):
             "total": 7,
         },
         "project": {
-            "status": "late",
+            "status": "critical",
             "python_version": "3.9",
+            "incidents": ["duplicate", "invalid", "late"],
         }
     }
 
@@ -151,7 +152,8 @@ def test_statistics(settings):
             "total": 7,
         },
         "project": {
-            "status": "late",
+            "status": "critical",
             "python_version": None,
+            "incidents": ["duplicate", "invalid", "late"],
         }
     }

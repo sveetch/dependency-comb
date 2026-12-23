@@ -653,8 +653,25 @@ class RequirementsAnalyzer(RequirementsParser):
                 + self.statistics["packages"]["duplicated"]
             )
 
-            # Set project status according to final stats
-            # TODO: More package status according to failures/duplicated/looses
+            # Default project status
             self.statistics["project"]["status"] = "healthy"
+            self.statistics["project"]["incidents"] = []
+
+            incidents = set()
+
             if self.statistics["packages"]["lates"]:
-                self.statistics["project"]["status"] = "late"
+                incidents.add("late")
+
+            if self.statistics["packages"]["duplicated"]:
+                incidents.add("duplicate")
+
+            if self.statistics["packages"]["invalid"]:
+                incidents.add("invalid")
+
+            # Update project status according to final stats
+            if incidents:
+                self.statistics["project"]["incidents"] = sorted(incidents)
+
+                self.statistics["project"]["status"] = "warning"
+                if "invalid" in incidents:
+                    self.statistics["project"]["status"] = "critical"
