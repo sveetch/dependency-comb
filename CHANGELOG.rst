@@ -3,8 +3,8 @@
 Changelog
 =========
 
-Development
-***********
+Version 0.6.2 - 2026/12/24
+**************************
 
 * Now a requirement which specify an unexisting version (not available in releases from
   Pypi) is considered as invalid;
