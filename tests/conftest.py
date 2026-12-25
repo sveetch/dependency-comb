@@ -43,7 +43,7 @@ class FixturesSettingsTestMixin(object):
         self.fixtures_dir = "data_fixtures"
         self.fixtures_path = self.tests_path / self.fixtures_dir
 
-        self.apicache_dir = "api_cache"
+        self.apicache_dir = "api_save"
         self.apicache_path = self.fixtures_path / self.apicache_dir
 
         self.requirements_dir = "requirements"

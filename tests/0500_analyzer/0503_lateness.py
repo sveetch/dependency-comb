@@ -14,8 +14,8 @@ def test_get_version_lateness(settings):
     than the given target version.
 
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     versions = [
         {"version": Version("1.0.0"), "published_at": datetime.datetime(2020, 3, 11)},

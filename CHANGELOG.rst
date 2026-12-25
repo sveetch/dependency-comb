@@ -3,6 +3,14 @@
 Changelog
 =========
 
+Development
+***********
+
+* Old 'cache' system now becomes the 'save' system;
+* Use 'requests.Session' instead of making a brand new connection for each request;
+* Use 'requests-cache' when cache is enabled;
+
+
 Version 0.6.2 - 2026/12/24
 **************************
 

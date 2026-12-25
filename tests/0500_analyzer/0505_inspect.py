@@ -95,8 +95,8 @@ def test_inspect(settings, source, strict, environment, expected):
     Analyzer should return an iterator of PackageRequirement objects with proper status
     from given requirements and possible strict option and possible environment.
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     packages = analyzer.inspect(source, environment=environment, strict=strict)
 
@@ -119,7 +119,7 @@ def test_statistics_critical(settings):
         "boussole ; python_version < \"2.7\"\n"
     )
 
-    analyzer = RequirementsAnalyzer(cachedir=(settings.fixtures_path / "api_cache"))
+    analyzer = RequirementsAnalyzer(savedir=(settings.fixtures_path / "api_save"))
 
     # With environment, some marker may be rejected and so some package maybe assumed
     # invalid

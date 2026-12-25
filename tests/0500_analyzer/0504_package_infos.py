@@ -56,8 +56,8 @@ def test_get_latest_specified_release(settings, source, expected):
     """
     Method should return the latest release matching specifier if any else None.
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     pkg = PackageRequirement(source)
     data = analyzer.get_package_data(source, pkg.name)
@@ -71,8 +71,8 @@ def test_get_package_urls(settings):
     Method should not fail when there is not enough info and should returns the proper
     data when useful infos are available.
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     assert analyzer.get_package_urls({}) == {"package": None, "repository": None}
 
@@ -110,8 +110,8 @@ def test_complete_package_informations_with_requirement(settings):
     Method should set computed informations on given package name and version
     requirement specifiers that lead to a proper lateness computation.
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     pkg = PackageRequirement("diskette>=0.1.0,<0.3.4")
     analyzer.complete_package_informations(pkg)
@@ -162,8 +162,8 @@ def test_complete_package_informations_without_requirement(settings):
     requirement specifier that lead to no lateness (since without requirement the
     elligible package version is assumed to be latest released one).
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     pkg = PackageRequirement("diskette")
     analyzer.complete_package_informations(pkg)
@@ -183,8 +183,8 @@ def test_complete_package_informations_with_younger_requirement(settings):
     If specifiers resolve to version higher than releases available on Pypi, no
     latest version can be found and lateness will be empty.
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     pkg = PackageRequirement("diskette>0.4.0")
     analyzer.complete_package_informations(pkg)
@@ -204,8 +204,8 @@ def test_pkg_status(settings):
     Given PackageRequirement object must have a valid status to be processed. Also
     package object express validity through a property "is_valid"
     """
-    cachedir = settings.fixtures_path / "api_cache"
-    analyzer = RequirementsAnalyzer(cachedir=cachedir)
+    savedir = settings.fixtures_path / "api_save"
+    analyzer = RequirementsAnalyzer(savedir=savedir)
 
     # Valid loose
     pkg = PackageRequirement("diskette")

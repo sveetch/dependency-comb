@@ -35,7 +35,7 @@ def test_get_distribution_version_invalid(name, filename, expected, caplog):
     When distribution filename is invalid the method should not raise an exception and
     rather output a message to logger
     """
-    caplog.set_level(logging.DEBUG)
+    caplog.set_level(logging.DEBUG, logger=__pkgname__)
 
     analyzer = RequirementsAnalyzer()
     version, dist_type = analyzer.get_distribution_version(name, filename)

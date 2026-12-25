@@ -43,7 +43,7 @@ def test_all(caplog, settings):
             "report",
             str(requirements_file),
             "--format", "rst",
-            "--cachedir", str(settings.apicache_path),
+            "--savedir", str(settings.apicache_path),
         ],
     )
 
@@ -70,7 +70,7 @@ def test_all_env(caplog, settings):
             "report",
             str(requirements_file),
             "--format", "json",
-            "--cachedir", str(settings.apicache_path),
+            "--savedir", str(settings.apicache_path),
             "--env", str(environment_file),
         ],
     )
@@ -115,7 +115,7 @@ def test_without_duplicates(caplog, settings):
             str(requirements_file),
             "--no-duplicates",
             "--format", "rst",
-            "--cachedir", str(settings.apicache_path),
+            "--savedir", str(settings.apicache_path),
         ],
     )
 
@@ -144,7 +144,7 @@ def test_without_failures(caplog, settings):
             str(requirements_file),
             "--no-failures",
             "--format", "rst",
-            "--cachedir", str(settings.apicache_path),
+            "--savedir", str(settings.apicache_path),
         ],
     )
 
@@ -179,7 +179,7 @@ def test_all_from_stdin(caplog, settings):
             "-v", "0",
             "report", "-",
             "--format", "json",
-            "--cachedir", str(settings.apicache_path),
+            "--savedir", str(settings.apicache_path),
         ],
         input=requirements_file.read_text()
     )
@@ -206,7 +206,7 @@ def test_all_to_rst_file(caplog, tmp_path, settings):
         [
             "report",
             str(requirements_file),
-            "--cachedir",
+            "--savedir",
             str(settings.apicache_path),
             "--destination",
             str(destination),

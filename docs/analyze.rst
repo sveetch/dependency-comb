@@ -91,7 +91,7 @@ made for a reasonable usage. You may configure it differently for faster executi
 please be nice with the API.
 
 .. Note::
-    The commands have a ``--cachedir`` argument to store these informations and avoid
+    The commands have a ``--savedir`` argument to store these informations and avoid
     performing the same requests on consecutive command executions.
 
     This is useful if you are debugging your project requirements but be aware

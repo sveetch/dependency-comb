@@ -17,7 +17,7 @@ from .. import __pkgname__
     metavar="SOURCE",
 )
 @click.option(
-    "--cachedir",
+    "--savedir",
     type=click.Path(
         exists=False,
         file_okay=False,
@@ -138,7 +138,7 @@ def report_command(*args, **parameters):
 
     source = parameters["source"].read()
     # Analyzer opts
-    cachedir = parameters["cachedir"]
+    savedir = parameters["savedir"]
     destination = parameters["destination"]
     environment = json.loads(parameters["env"].read_text()) if parameters["env"] else {}
     api_chunk = parameters["chunk"] or None
@@ -160,16 +160,16 @@ def report_command(*args, **parameters):
         # Resolve basepath from file parent directory
         basepath = requirements_path.parent.resolve()
 
-    logger.debug("Cache directory: {}".format(cachedir))
+    logger.debug("Cache directory: {}".format(savedir))
 
     # Create cache directory if needed
-    if cachedir and not cachedir.exists():
-        cachedir.mkdir()
+    if savedir and not savedir.exists():
+        savedir.mkdir()
 
     # Analyze requirements
     try:
         analyzer = RequirementsAnalyzer(
-            cachedir=cachedir,
+            savedir=savedir,
             api_chunk=api_chunk,
             api_pause=api_pause,
             api_timeout=api_timeout,

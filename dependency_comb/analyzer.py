@@ -1,7 +1,6 @@
 import json
 import logging
 import time
-
 from operator import itemgetter
 
 import requests
@@ -9,6 +8,7 @@ from packaging.version import Version, InvalidVersion
 from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from pypi_simple import parse_filename, UnparsableFilenameError
+from requests_cache import CachedSession, SQLiteCache
 
 from .exceptions import AnalyzerError, AnalyzerAPIError
 from .parser import RequirementsParser
@@ -32,15 +32,13 @@ class RequirementsAnalyzer(RequirementsParser):
     depending value of request header "Accept:".
 
     Keyword Arguments:
-        cachedir (Path): Directory path where to search and create cache files for
+        savedir (Path): Directory path where to search and create save files for
             requested packages on API. Given path must already exists.
         api_pause (integer): Pause time in seconds between two request chunks.
         api_timeout (integer): Time in seconds to wait for a request response, if
             response takes more time, it will raise a timeout error.
         api_chunk (integer): How many packages each chunk can process. Concretely the
             full package list to request will be cutted in chunks using this value.
-        ignores (boolean): Unused yet, it should be a list of patterns to ignore when
-            collecting packages from requirements.
         allowed_distribution_formats (tuple): A list of distribution types allowed for
             releases. Distribution types not in this list will be ignored when
             collecting releases. Default value comes from
@@ -52,7 +50,13 @@ class RequirementsAnalyzer(RequirementsParser):
             Legacy API to get package releases.
         DEFAULT_ALLOWED_DISTRIBUTION_FORMATS (tuple): Default list of distribution types
             allowed for releases.
-        statistics (dict): A dict of computed statistics values.
+        DEFAULT_API_PAUSE (string): Default API pause time in seconds.
+        DEFAULT_API_CHUNK (string): Default API chunk length.
+        DEFAULT_CACHE_NAME (string): Default name for the cache session when it is
+            enabled.
+        DEFAULT_CACHE_EXPIRE (string): Default time (in seconds) for cache expiration.
+        statistics (dict): A dict of computed statistics values. This is only fulfilled
+            from method ``inspect``.
     """
     PACKAGE_DETAIL_ENDPOINT = "https://pypi.org/pypi/{name}/json"
     PACKAGE_RELEASES_ENDPOINT = "https://pypi.org/simple/{name}/"
@@ -65,24 +69,26 @@ class RequirementsAnalyzer(RequirementsParser):
         "wheel",
         "wininst",
     )
+    DEFAULT_API_PAUSE = 1
+    DEFAULT_API_CHUNK = 10
+    DEFAULT_CACHE_NAME = "pypi_api_cache"
+    DEFAULT_CACHE_EXPIRE = 360
 
-    def __init__(self, cachedir=None, api_pause=1, api_timeout=None, api_chunk=None,
-                 allowed_distribution_formats=None, ignores=None, **kwargs):
+    def __init__(self, savedir=None, api_pause=None, api_timeout=None, api_chunk=None,
+                 cache_path=None, cache_expire=None, allowed_distribution_formats=None,
+                 **kwargs):
         super().__init__(**kwargs)
 
-        self.cachedir = cachedir
-        self.api_chunk = api_chunk or 10
-        self.api_pause = api_pause
+        self.savedir = savedir
+        self.api_chunk = api_chunk or self.DEFAULT_API_CHUNK
+        self.api_pause = api_pause or self.DEFAULT_API_PAUSE
         self.api_timeout = api_timeout
         self.allowed_distribution_formats = (
             allowed_distribution_formats or self.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS
         )
         self.statistics = None
-        # TODO: Currently not implemented, it should be a list of package names to
-        # ignore from analyze, dont know the state it will end in yet. It could be
-        # helpful for bypassing some erroneous requirements without breaking the whole
-        # analyze.
-        # self.ignores = ignores or []
+
+        self.request_session = self.get_request_session(path=cache_path)
 
     def get_request_headers(self):
         """
@@ -97,10 +103,38 @@ class RequirementsAnalyzer(RequirementsParser):
                 version=__version__,
             ),
             # This specific 'accept' header ('application/json' won't work) is only
-            # required from Legacy API but JSON API ignores it, so let it be a global
-            # header
+            # required from Legacy API and JSON API will ignore it, so we let it be a
+            # global header
             "Accept": "application/vnd.pypi.simple.v1+json",
         }
+
+    def get_request_session(self, path=None, expire=None):
+        """
+        Get the request client session to perform requests to the Pypi API.
+
+        Keyword Arguments:
+            path (Path): File path where to write the SQLite file to store cache. If
+                not given it is assumed to not use cache.
+            expire (integer): Time in seconds
+
+        Returns:
+            requests.Session or requests_cache.CachedSession: The request client
+            session object.
+        """
+        if not path:
+            session = requests.Session()
+        else:
+            expire = expire or self.DEFAULT_CACHE_EXPIRE
+            session = CachedSession(
+                cache_name=self.DEFAULT_CACHE_NAME,
+                backend=SQLiteCache(path),
+                expire_after=expire,
+            )
+
+        # Setup global request headers
+        session.headers.update(self.get_request_headers())
+
+        return session
 
     def endpoint_package_detail(self, name):
         """
@@ -113,9 +147,8 @@ class RequirementsAnalyzer(RequirementsParser):
             requests.Response: Response object from request.
         """
         endpoint_url = self.PACKAGE_DETAIL_ENDPOINT.format(name=name)
-        response = requests.get(
+        response = self.request_session.get(
             endpoint_url,
-            headers=self.get_request_headers(),
             timeout=self.api_timeout,
         )
 
@@ -144,9 +177,8 @@ class RequirementsAnalyzer(RequirementsParser):
             requests.Response: Response object from request.
         """
         endpoint_url = self.PACKAGE_RELEASES_ENDPOINT.format(name=name)
-        response = requests.get(
+        response = self.request_session.get(
             endpoint_url,
-            headers=self.get_request_headers(),
             timeout=self.api_timeout,
         )
 
@@ -164,13 +196,13 @@ class RequirementsAnalyzer(RequirementsParser):
 
         return response
 
-    def get_cache_or_request(self, name, filename, method, label):
+    def get_save_or_request(self, name, filename, method, label):
         """
-        Helper to search for a cache before making request if there is none.
+        Helper to search for a save before making request if there is none.
 
         Arguments:
             name (string): The package name to search for.
-            filename (string): Filename to write cache. It should include the label to
+            filename (string): Filename to write save. It should include the label to
                 ensure they won't overwrite each other.
             method (callable): Callable that will perform a request to get JSON
                 payload. The callable is expected to accept a single argument which is
@@ -179,7 +211,7 @@ class RequirementsAnalyzer(RequirementsParser):
                 ``releases``.
 
         Returns:
-            dict: Returned payload from API or from stored cache.
+            dict: Returned payload from API or from stored save.
         """
         logger.debug("Get package {label} for '{name}'".format(
             label=label,
@@ -190,15 +222,15 @@ class RequirementsAnalyzer(RequirementsParser):
         if not name:
             raise AnalyzerError("Package without name can not be requested.")
 
-        # Build expected cache file name if cache is enabled
-        cache_file = None
-        if self.cachedir:
-            cache_file = self.cachedir / filename
+        # Build expected save file name if save is enabled
+        save_file = None
+        if self.savedir:
+            save_file = self.savedir / filename
 
-        # Return cache if it exists
-        if cache_file and cache_file.exists():
-            logger.debug("Loading data from cache")
-            return json.loads(cache_file.read_text())
+        # Return save if it exists
+        if save_file and save_file.exists():
+            logger.debug("Loading data from save")
+            return json.loads(save_file.read_text())
 
         # Use given method name to request payload from API
         response = method(name)
@@ -209,10 +241,10 @@ class RequirementsAnalyzer(RequirementsParser):
         ))
         output = response.json()
 
-        # Build cache file if cache is enabled
-        if self.cachedir:
-            logger.debug("Writing cache: {}".format(cache_file))
-            cache_file.write_text(json.dumps(output, indent=4))
+        # Build save file if save is enabled
+        if self.savedir:
+            logger.debug("Writing save: {}".format(save_file))
+            save_file.write_text(json.dumps(output, indent=4))
 
         return output
 
@@ -376,7 +408,7 @@ class RequirementsAnalyzer(RequirementsParser):
             )
 
         # First get the package detail
-        output = self.get_cache_or_request(
+        output = self.get_save_or_request(
             name,
             "{}.detail.json".format(name),
             self.endpoint_package_detail,
@@ -386,7 +418,7 @@ class RequirementsAnalyzer(RequirementsParser):
         output["versions"] = list(
             self.format_releases_payload(
                 name,
-                self.get_cache_or_request(
+                self.get_save_or_request(
                     name,
                     "{}.releases.json".format(name),
                     self.endpoint_releases_detail,
@@ -618,7 +650,7 @@ class RequirementsAnalyzer(RequirementsParser):
         # Enumarate packages
         for i, chunk in enumerate(chunks, start=1):
             for item in chunk:
-                # Perform requests (or cache get) to complete package information from
+                # Perform requests (or save get) to complete package information from
                 # API
                 pkginfos = self.complete_package_informations(
                     item,

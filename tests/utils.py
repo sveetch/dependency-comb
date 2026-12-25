@@ -59,7 +59,7 @@ def analyze_builder(settings, filename):
     Returns:
         namedtuple: A nametuple including analyzed packages and analyze statistics.
     """
-    analyzer = RequirementsAnalyzer(cachedir=settings.apicache_path)
+    analyzer = RequirementsAnalyzer(savedir=settings.apicache_path)
 
     requirements_path = settings.fixtures_path / "requirements" / filename
 
