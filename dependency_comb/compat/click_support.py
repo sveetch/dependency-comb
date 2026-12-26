@@ -32,3 +32,20 @@ else:
     import click  # noqa: F401,F403
     RICH_CLICK_ENABLED = False
     ABORT_ENDING = "!"
+
+
+def richclick_only(**kwargs):
+    """
+    Returns given keyword arguments only when rich-click is enabled.
+
+    Arguments:
+        **kwargs: Options that are only supported from 'rich-click'.
+
+    Returns:
+        dict: A dict of given options from kwargs if rich-click is enabled else
+        return an empty dict.
+    """
+    if RICH_CLICK_ENABLED is True:
+        return kwargs
+
+    return {}

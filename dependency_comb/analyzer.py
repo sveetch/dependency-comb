@@ -39,10 +39,14 @@ class RequirementsAnalyzer(RequirementsParser):
             response takes more time, it will raise a timeout error.
         api_chunk (integer): How many packages each chunk can process. Concretely the
             full package list to request will be cutted in chunks using this value.
+        cache_path (Path): File path where to write cache, cache will be disabled if
+            this argument value is empty.
+        cache_expire (integer): Cache expiration time in seconds.
         allowed_distribution_formats (tuple): A list of distribution types allowed for
             releases. Distribution types not in this list will be ignored when
             collecting releases. Default value comes from
             ``RequirementsAnalyzer.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS``.
+
     Attributes:
         PACKAGE_DETAIL_ENDPOINT (string): Template string to build URL to the Pypi
             JSON API to get package details.
@@ -52,8 +56,6 @@ class RequirementsAnalyzer(RequirementsParser):
             allowed for releases.
         DEFAULT_API_PAUSE (string): Default API pause time in seconds.
         DEFAULT_API_CHUNK (string): Default API chunk length.
-        DEFAULT_CACHE_NAME (string): Default name for the cache session when it is
-            enabled.
         DEFAULT_CACHE_EXPIRE (string): Default time (in seconds) for cache expiration.
         statistics (dict): A dict of computed statistics values. This is only fulfilled
             from method ``inspect``.
@@ -71,8 +73,7 @@ class RequirementsAnalyzer(RequirementsParser):
     )
     DEFAULT_API_PAUSE = 1
     DEFAULT_API_CHUNK = 10
-    DEFAULT_CACHE_NAME = "pypi_api_cache"
-    DEFAULT_CACHE_EXPIRE = 360
+    DEFAULT_CACHE_EXPIRE = 3600
 
     def __init__(self, savedir=None, api_pause=None, api_timeout=None, api_chunk=None,
                  cache_path=None, cache_expire=None, allowed_distribution_formats=None,
@@ -126,7 +127,6 @@ class RequirementsAnalyzer(RequirementsParser):
         else:
             expire = expire or self.DEFAULT_CACHE_EXPIRE
             session = CachedSession(
-                cache_name=self.DEFAULT_CACHE_NAME,
                 backend=SQLiteCache(path),
                 expire_after=expire,
             )
@@ -229,7 +229,7 @@ class RequirementsAnalyzer(RequirementsParser):
 
         # Return save if it exists
         if save_file and save_file.exists():
-            logger.debug("Loading data from save")
+            logger.debug("Loaded data from save")
             return json.loads(save_file.read_text())
 
         # Use given method name to request payload from API
@@ -243,7 +243,7 @@ class RequirementsAnalyzer(RequirementsParser):
 
         # Build save file if save is enabled
         if self.savedir:
-            logger.debug("Writing save: {}".format(save_file))
+            logger.debug("Wrote save to: {}".format(save_file))
             save_file.write_text(json.dumps(output, indent=4))
 
         return output

@@ -240,8 +240,6 @@ def test_all_to_rst_file(caplog, tmp_path, settings):
 def test_empty_input(caplog, settings, format_name):
     """
     Ensure empty input is properly managed.
-
-    TODO: In fact it should raise another kind of error for an empty input.
     """
     runner = CliRunner()
 

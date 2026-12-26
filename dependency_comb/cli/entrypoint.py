@@ -7,6 +7,7 @@ from ..utils.logger import init_logger
 
 from .version import version_command
 from .report import report_command
+# from .. import __pkgname__
 
 
 if RICH_CLICK_ENABLED:
@@ -51,7 +52,8 @@ def cli_frontend(ctx, verbose):
     levels.reverse()
     # Init the logger config
     root_logger = init_logger(
-        "dependency-comb",
+        # __pkgname__,
+        None,
         levels[verbose],
         printout=printout
     )

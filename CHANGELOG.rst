@@ -9,6 +9,10 @@ Development
 * Old 'cache' system now becomes the 'save' system;
 * Use 'requests.Session' instead of making a brand new connection for each request;
 * Use 'requests-cache' when cache is enabled;
+* Gathered 'report' command options per topic for the rich-click interface. Click on
+  its own don't have this feature;
+* Report command do not mute anymore the other involved libraries logs (urllib3,
+  requests-cache);
 
 
 Version 0.6.2 - 2026/12/24

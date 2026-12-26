@@ -11,11 +11,12 @@ def init_logger(name, level, printout=True):
     Initialize app logger to configure its level/handler/formatter/etc..
 
     Arguments:
-        name (str): Logger name used to instanciate and retrieve it.
+        name (str): Logger name used to instanciate and retrieve it.  Pass it None
+            value to enable logs from all applications.
         level (str): Level name (``debug``, ``info``, etc..) to enable.
 
     Keyword Arguments:
-        printout (bool): If False, logs will never be outputed.
+        printout (bool): If False, logs will never be output.
 
     Returns:
         logging.Logger: Application logger.

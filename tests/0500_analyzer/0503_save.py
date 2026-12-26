@@ -30,7 +30,7 @@ def test_save_available(caplog, settings):
 
     assert caplog.record_tuples == [
         (__pkgname__, 10, "Get package payload for 'diskette'"),
-        (__pkgname__, 10, "Loading data from save"),
+        (__pkgname__, 10, "Loaded data from save"),
     ]
 
 
@@ -66,7 +66,7 @@ def test_save_missing(caplog, settings, tmp_path):
     assert caplog.record_tuples == [
         (__pkgname__, 10, "Get package payload for 'dummycomb'"),
         (__pkgname__, 10, "[200] API response from http://dummy"),
-        (__pkgname__, 10, "Writing save: {}/dummycomb.detail.json".format(tmp_path)),
+        (__pkgname__, 10, "Wrote save to: {}/dummycomb.detail.json".format(tmp_path)),
     ]
 
 
@@ -90,7 +90,7 @@ def test_get_package_data_from_save(caplog, settings):
     assert caplog.record_tuples == [
         (__pkgname__, 20, "Processing package: diskette"),
         (__pkgname__, 10, "Get package detail for 'diskette'"),
-        (__pkgname__, 10, "Loading data from save"),
+        (__pkgname__, 10, "Loaded data from save"),
         (__pkgname__, 10, "Get package releases for 'diskette'"),
-        (__pkgname__, 10, "Loading data from save"),
+        (__pkgname__, 10, "Loaded data from save"),
     ]
