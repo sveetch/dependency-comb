@@ -112,12 +112,18 @@ to start them on your current development install: ::
 
     make test
 
+API requests
+------------
+
 A very few set of tests can perform some requests to Pypi API, if you don't to perform
 any request you can set the environment variable ``COMB_TEST_API_ENABLED`` to ``false``
 or just use the dedicated Makefile task: ::
 
     make test-no-api
 
+All other tests which need an analyze will got saved requests from test data fixtures,
+not any development should attempt to update these saves or it is likely to break
+many tests.
 
 .. _development_tox:
 

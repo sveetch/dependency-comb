@@ -1,9 +1,8 @@
 .. _Python: https://www.python.org/
 .. _Click: https://click.palletsprojects.com
-.. _requests: https://www.python.org/
-.. _semantic-version: https://www.python.org/
-.. _humanize: https://www.python.org/
-.. _packaging: https://www.python.org/
+.. _requests: https://requests.readthedocs.io
+.. _requests-cache: https://requests-cache.readthedocs.io
+.. _packaging: https://packaging.pypa.io
 .. _Pypi API: https://warehouse.pypa.io/api-reference/index.html
 .. _tabulate: https://pypi.org/project/tabulate/
 .. _colorlog: https://pypi.org/project/colorlog/
@@ -33,11 +32,12 @@ Dependencies
 * `click`_>=8.0;
 * `colorlog`_>=6.8.2;
 * `packaging`_>=24.0;
+* `pypi-simple`_>=1.7.0;
 * `requests`_>=2.32.3;
+* `requests-cache`_>=1.4.0;
+* `tabulate`_>=0.9.0;
 * `rich`_>=13.6.0 (optional);
 * `rich-click`_>=1.9.9 (optional);
-* `tabulate`_>=0.9.0;
-* `pypi-simple`_>=1.7.0;
 
 
 Links

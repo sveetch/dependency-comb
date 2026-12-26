@@ -90,14 +90,11 @@ The default values for the amount or requirements and pause time (in seconds) ha
 made for a reasonable usage. You may configure it differently for faster execution but
 please be nice with the API.
 
-.. Note::
-    The commands have a ``--savedir`` argument to store these informations and avoid
-    performing the same requests on consecutive command executions.
+During analyze, all parsed and valid requirements will trigger some requests:
 
-    This is useful if you are debugging your project requirements but be aware
-    that there is no way to manage cache persistence life except removing the cache files.
+* One for the package detail (taken from its latest release with the
+  `JSON API <https://docs.pypi.org/api/json/>`_);
+* One request to get package releases (with the
+  `Index API <https://docs.pypi.org/api/index-api/>`_).
 
-During analyze, all parsed and valid requirements will trigger one request for their
-package detail (taken from its latest release with the
-`JSON API <https://docs.pypi.org/api/json/>`_) and one request to get package releases
-(with the `Index API <https://docs.pypi.org/api/index-api/>`_).
+All of them may be executed with :ref:`cachesave_intro`.

@@ -12,6 +12,7 @@ Contents
    environment.rst
    parse.rst
    analyze.rst
+   cachesave.rst
    formatters.rst
    cli.rst
    references/index.rst
