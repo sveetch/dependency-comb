@@ -123,7 +123,7 @@ from .. import __pkgname__
     ),
 )
 @click.pass_context
-def report_command(*args, **parameters):
+def report_command(context, **parameters):
     """
     Analyze and report informations about requirements.
 
@@ -201,3 +201,7 @@ def report_command(*args, **parameters):
 
     if destination:
         logger.info("Report written to: {}".format(destination))
+
+    # Formatting consumes the analyzer iterator and finalizes the project status.
+    if with_failures and analyzer.statistics["project"]["status"] == "critical":
+        context.exit(1)
