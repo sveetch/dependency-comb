@@ -27,10 +27,40 @@ def test_default(caplog):
     assert caplog.record_tuples == []
 
 
+@pytest.mark.parametrize("source, exit_code", [
+    ("django", 0),
+    ("django<1.12", 0),
+    ("django\ndjango", 0),
+    ("foo>1,foo<=2", 1),
+])
+def test_report_exit_code(settings, source, exit_code):
+    """
+    Parsing failures should affect the exit code, but not late or duplicate packages.
+    """
+    runner = CliRunner()
+    result = runner.invoke(
+        cli_frontend,
+        [
+            "-v", "0",
+            "report", "-",
+            "--format", "json",
+            "--cachedir", str(settings.apicache_path),
+        ],
+        input=source,
+    )
+
+    assert result.exit_code == exit_code
+    failures = json.loads(result.output)["failures"]
+    if exit_code == 1:
+        assert failures[0]["status"] == "invalid"
+    else:
+        assert failures == []
+
+
 @freeze_time("2024-07-25 10:00:00")
 def test_all(caplog, settings):
     """
-    Command should succeed to analyze from file and return a full RST report.
+    Command should print the full RST report before exiting with a failure status.
     """
     requirements_file = settings.fixtures_path / "requirements/complete.txt"
     formatted = settings.fixtures_path / "formatted/complete_all.rst"
@@ -47,7 +77,7 @@ def test_all(caplog, settings):
         ],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 1
     assert caplog.record_tuples == []
 
     assert result.output == formatted.read_text() + "\n"
@@ -75,7 +105,7 @@ def test_all_env(caplog, settings):
         ],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 1
     assert caplog.record_tuples == []
 
     # 'requests' is not in analyzed since it has been rejected by marker
@@ -100,8 +130,7 @@ def test_all_env(caplog, settings):
 @freeze_time("2024-07-25 10:00:00")
 def test_without_duplicates(caplog, settings):
     """
-    Command should succeed to analyze from file and return a RST report without
-    duplicates.
+    Hiding duplicates should not suppress failures in the RST report.
     """
     requirements_file = settings.fixtures_path / "requirements/complete.txt"
     formatted = settings.fixtures_path / "formatted/complete_without_duplicates.rst"
@@ -119,7 +148,7 @@ def test_without_duplicates(caplog, settings):
         ],
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 1
 
     assert result.output == formatted.read_text() + "\n"
 
@@ -158,8 +187,7 @@ def test_without_failures(caplog, settings):
 @freeze_time("2024-07-25 10:00:00")
 def test_all_from_stdin(caplog, settings):
     """
-    Command should succeed to analyze from standard input and return a full
-    JSON format with failures included.
+    Command should print the full JSON report for failures from standard input.
 
     NOTE: We use JSON format because it is easier to patch origin with stdin (no
     origin) and expected dump (include an origin).
@@ -184,7 +212,7 @@ def test_all_from_stdin(caplog, settings):
         input=requirements_file.read_text()
     )
 
-    assert result.exit_code == 0
+    assert result.exit_code == 1
     assert caplog.record_tuples == []
 
     assert result.output == expected + "\n"
@@ -220,7 +248,7 @@ def test_all_to_rst_file(caplog, tmp_path, settings):
     #     traceback.print_tb(error_tb, limit=None)
     #     raise error
 
-    assert result.exit_code == 0
+    assert result.exit_code == 1
 
     # Written format contains have an additional newline character
     assert expected.read_text() == destination.read_text()
