@@ -52,6 +52,14 @@ Report
 
 This command proceed to an analyze of requirements and format it to a report.
 
+The command prints or saves the report before returning an exit code. A report
+with failed requirements (for example, invalid syntax or an unresolvable version)
+returns ``1``. Late or duplicate packages alone return ``0``.
+
+Use ``--no-failures`` to leave failures out of the report and ignore them when
+determining the exit code. If there is nothing left to report, the command still
+exits with ``1``.
+
 Help message:
 
 .. include:: ./_static/command_helps/report.txt
