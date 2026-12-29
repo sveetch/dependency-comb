@@ -236,6 +236,21 @@ def test_all_to_rst_file(caplog, tmp_path, settings):
     ]
 
 
+def test_circular_include(settings):
+    """
+    Report should explain the circular reference and abort without a traceback.
+    """
+    source = settings.fixtures_path / "nested_requirements/circular_parent.txt"
+    result = CliRunner().invoke(
+        cli_frontend, ["report", str(source)], catch_exceptions=False
+    )
+
+    assert result.exit_code == 1
+    assert "circular reference" in result.output
+    assert "circular_leaf.txt" in result.output
+    assert "circular_parent.txt" in result.output
+
+
 @pytest.mark.parametrize("format_name", AVAILABLE_FORMATS)
 def test_empty_input(caplog, settings, format_name):
     """

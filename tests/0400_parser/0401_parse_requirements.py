@@ -363,6 +363,26 @@ def test_circular(settings):
     )
 
 
+def test_circular_outside_basepath(tmp_path):
+    """
+    A cycle outside the starting directory should name both included files.
+    """
+    project = tmp_path / "project"
+    project.mkdir()
+    source = project / "requirements.txt"
+    source.write_text("-r ../base.txt")
+    (tmp_path / "base.txt").write_text("-r shared.txt")
+    (tmp_path / "shared.txt").write_text("-r base.txt")
+
+    with pytest.raises(RequirementsParserError) as excinfo:
+        RequirementsParser().parse_requirements(source)
+
+    assert str(excinfo.value) == (
+        "File '{}' try to include the parent file '{}' "
+        "that would lead to a circular reference."
+    ).format(Path("../shared.txt"), Path("../base.txt"))
+
+
 @pytest.mark.parametrize("lines, expected", [
     (
         [
