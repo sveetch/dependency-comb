@@ -102,8 +102,8 @@ class RequirementsParser:
                 )
                 raise RequirementsParserError(
                     msg.format(
-                        current=crumb.relative_to(basepath),
-                        include=inclusion_path.relative_to(basepath),
+                        current=os.path.relpath(crumb, start=basepath),
+                        include=os.path.relpath(inclusion_path, start=basepath),
                     )
                 )
 

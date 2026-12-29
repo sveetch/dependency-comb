@@ -28,8 +28,10 @@ A requirement file can include other requirement files using option ``-r ...``: 
     * From the main requirement file path;
     * Or from your current position path if you given requirements from standard input.
 
-If a Requirement file ``foo.txt`` includes a requirement file ``bar.txt`` that is
-including ``foo.txt``, this is a circular reference and an error will be raised.
+If ``foo.txt`` includes ``bar.txt`` and ``bar.txt`` includes ``foo.txt``, the
+``report`` command stops and reports a circular reference. It shows both paths
+relative to the directory containing the main requirements file. For example,
+``../shared.txt`` refers to a file in the parent directory.
 
 .. _parse_marker:
 

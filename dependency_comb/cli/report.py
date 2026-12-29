@@ -181,12 +181,8 @@ def report_command(*args, **parameters):
             strict=False,
             basepath=basepath,
         )
-    except DependencyCombError as e:
-        logger.critical(e)
-        raise click.Abort()
 
-    # Output formatted content depending format and output method
-    try:
+        # The formatter consumes the iterator, so parsing can still fail here.
         output_formatted_content(
             format_name,
             packages,
@@ -197,6 +193,9 @@ def report_command(*args, **parameters):
         )
     except FormatterEmptyContentError as e:
         click.echo(str(e))
+        raise click.Abort()
+    except DependencyCombError as e:
+        logger.critical(e)
         raise click.Abort()
 
     if destination:
