@@ -1,6 +1,7 @@
 .. _Python: https://www.python.org/
 .. _Click: https://click.palletsprojects.com
 .. _requests: https://requests.readthedocs.io
+.. _tomli: https://github.com/hukkin/tomli
 .. _requests-cache: https://requests-cache.readthedocs.io
 .. _packaging: https://packaging.pypa.io
 .. _Pypi API: https://warehouse.pypa.io/api-reference/index.html
@@ -36,6 +37,7 @@ Dependencies
 * `requests`_>=2.32.3;
 * `requests-cache`_>=1.4.0;
 * `tabulate`_>=0.9.0;
+* `tomli`_ for Python<3.11;
 * `rich`_>=13.6.0 (optional);
 * `rich-click`_>=1.9.9 (optional);
 

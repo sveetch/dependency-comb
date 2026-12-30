@@ -53,3 +53,17 @@ class FormatterEmptyContentError(DependencyCombError):
     When formatter was given an analyze which have empty succeeds and failures data.
     """
     pass
+
+
+class ConfigLoaderError(DependencyCombError):
+    """
+    When configuration loading encounter an error.
+    """
+    pass
+
+
+class ConfigLoaderInvalid(DependencyCombError):
+    """
+    When configuration loading encounter an invalid config.
+    """
+    pass

@@ -2,9 +2,11 @@ from collections import namedtuple
 from os import getenv
 
 import pytest
+import tomli_w
 from freezegun import freeze_time
 
 from dependency_comb.analyzer import RequirementsAnalyzer
+from dependency_comb.defaults import CONFIG_SECTION_PATH
 
 
 # The environment variable name to enable API usage (with value 'true')
@@ -70,6 +72,31 @@ def analyze_builder(settings, filename):
     )
 
     return BuiltAnalyze(packages=packages, statistics=analyzer.statistics)
+
+
+def build_toml_config(content, prolog=True):
+    """
+    Helper to quickly build a TOML config from a Python object.
+
+    Arguments:
+        content (dict): Dict of options to include in TOML config.
+
+    Keyword Arguments:
+        prolog (boolean): If True, given content will be included in expected config
+            structure, else it will just include content as is, but this will produce
+            an invalid config.
+
+    Returns:
+        string: The TOML config.
+    """
+    if prolog:
+        return tomli_w.dumps({
+            CONFIG_SECTION_PATH[0]: {
+                CONFIG_SECTION_PATH[1]: content
+            },
+        })
+    else:
+        return tomli_w.dumps(content)
 
 
 @pytest.fixture(scope="function")

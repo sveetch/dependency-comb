@@ -5,8 +5,8 @@ from textwrap import TextWrapper
 
 import click
 
+from ..defaults import PACKAGE_STATUS_LABELS
 from ..exceptions import FormatterEmptyContentError
-from ..models.package import STATUS_LABELS
 from ..utils.jsons import ExtendedJsonEncoder
 
 
@@ -117,7 +117,7 @@ class BaseFormatter:
     def get_failure_resume(self, item):
         return (
             # Human label for failure status
-            STATUS_LABELS.get(item.status, STATUS_LABELS["unknown"])
+            PACKAGE_STATUS_LABELS.get(item.status, PACKAGE_STATUS_LABELS["unknown"])
             # Append parsing error message for invalid status
             + (
                 ": {}".format(item.parsing_error)

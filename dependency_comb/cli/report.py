@@ -5,14 +5,16 @@ from shutil import rmtree
 
 from ..analyzer import RequirementsAnalyzer
 from ..compat.click_support import click, richclick_only
+from ..defaults import (
+    API_CHUNK,
+    API_PAUSE,
+    API_TIMEOUT,
+    CACHE_EXPIRE,
+    CACHE_RELATIVE_FILEPATH,
+)
 from ..exceptions import DependencyCombError, FormatterEmptyContentError
 from ..formatting import DEFAULT_FORMAT, AVAILABLE_FORMATS, output_formatted_content
 from .. import __pkgname__
-
-
-# The default filepath for the cache file, relatively to user directory or current
-# directory
-DEFAULT_CACHE_FILEPATH = ".cache/comb-cache.sqlite"
 
 
 @click.command()
@@ -26,7 +28,7 @@ DEFAULT_CACHE_FILEPATH = ".cache/comb-cache.sqlite"
 @click.option(
     "--chunk",
     type=click.INT,
-    default=20,
+    default=API_CHUNK,
     show_default=True,
     help=(
         "Amount of requirements to process in a chunk. If zero, it means every "
@@ -37,7 +39,7 @@ DEFAULT_CACHE_FILEPATH = ".cache/comb-cache.sqlite"
 @click.option(
     "--pause",
     type=click.INT,
-    default=1,
+    default=API_PAUSE,
     show_default=True,
     help=(
         "The time in second to pause before each chunk. If zero "
@@ -48,7 +50,7 @@ DEFAULT_CACHE_FILEPATH = ".cache/comb-cache.sqlite"
 @click.option(
     "--timeout",
     type=click.INT,
-    default=15,
+    default=API_TIMEOUT,
     show_default=True,
     help=(
         "Timeout in seconds for API requests. Set it to 0 to disable timeout."
@@ -133,14 +135,14 @@ DEFAULT_CACHE_FILEPATH = ".cache/comb-cache.sqlite"
         "The file path where to write cached requests. On default it will be "
         "'{}' relatively to the user directory (or "
         "the current directory if user directory can not be resolved)."
-    ).format(DEFAULT_CACHE_FILEPATH),
+    ).format(CACHE_RELATIVE_FILEPATH),
     show_default=True,
     **richclick_only(panel="Cache"),
 )
 @click.option(
     "--cache-expire",
     type=click.INT,
-    default=RequirementsAnalyzer.DEFAULT_CACHE_EXPIRE,
+    default=CACHE_EXPIRE,
     show_default=True,
     help=(
         "Time in seconds for cache expiration on API request."
@@ -271,7 +273,7 @@ def report_command(*args, **parameters):
             rmtree(savedir)
 
         if not savedir.exists():
-            savedir.mkdir()
+            savedir.mkdir(parents=True)
     else:
         logger.debug("Save is disabled")
         if clean_save:

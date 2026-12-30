@@ -9,22 +9,7 @@ from packaging.version import Version
 
 from .mixins.export import ExportMixin
 from ..utils.humanizer import timesince
-
-
-STATUS_LABELS = {
-    "analyzed": "Analyzed package informations",
-    "duplicated": "Duplicate package requirement",
-    "invalid": "Invalid syntax",
-    "parsed": "Parsed requirement syntax",
-    "marker-reject": "Rejected by marker evaluation against given environment",
-    "unknown": "Unexpected failure",
-    "unresolved": "Requirement can not be resolved to an available release",
-    "unsupported-argument": "Unsupported Pip argument",
-    "unsupported-localpath": "Local package is not supported",
-    "unsupported-url": "Direct package URL is not supported",
-}
-
-VALID_STATUSES = ("parsed", "analyzed")
+from ..defaults import PACKAGE_VALID_STATUSES
 
 
 @dataclass
@@ -198,7 +183,7 @@ class PackageRequirement(ExportMixin):
         Returns:
             boolean: True if requirement is valid, else False.
         """
-        return self.status in VALID_STATUSES
+        return self.status in PACKAGE_VALID_STATUSES
 
     @property
     def is_loose(self):

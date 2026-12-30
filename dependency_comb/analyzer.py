@@ -10,6 +10,15 @@ from packaging.utils import canonicalize_name
 from pypi_simple import parse_filename, UnparsableFilenameError
 from requests_cache import CachedSession, SQLiteCache
 
+from .defaults import (
+    PACKAGE_DETAIL_ENDPOINT,
+    PACKAGE_RELEASES_ENDPOINT,
+    ALLOWED_DISTRIBUTION_FORMATS,
+    API_CHUNK,
+    API_PAUSE,
+    API_TIMEOUT,
+    CACHE_EXPIRE,
+)
 from .exceptions import AnalyzerError, AnalyzerAPIError
 from .parser import RequirementsParser
 from .utils.lists import split_to_chunks
@@ -48,44 +57,21 @@ class RequirementsAnalyzer(RequirementsParser):
             ``RequirementsAnalyzer.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS``.
 
     Attributes:
-        PACKAGE_DETAIL_ENDPOINT (string): Template string to build URL to the Pypi
-            JSON API to get package details.
-        PACKAGE_RELEASES_ENDPOINT (string): Template string to build URL to the Pypi
-            Legacy API to get package releases.
-        DEFAULT_ALLOWED_DISTRIBUTION_FORMATS (tuple): Default list of distribution types
-            allowed for releases.
-        DEFAULT_API_PAUSE (string): Default API pause time in seconds.
-        DEFAULT_API_CHUNK (string): Default API chunk length.
-        DEFAULT_CACHE_EXPIRE (string): Default time (in seconds) for cache expiration.
         statistics (dict): A dict of computed statistics values. This is only fulfilled
             from method ``inspect``.
     """
-    PACKAGE_DETAIL_ENDPOINT = "https://pypi.org/pypi/{name}/json"
-    PACKAGE_RELEASES_ENDPOINT = "https://pypi.org/simple/{name}/"
-    DEFAULT_ALLOWED_DISTRIBUTION_FORMATS = (
-        "dumb",
-        "egg",
-        "msi",
-        "rpm",
-        "sdist",
-        "wheel",
-        "wininst",
-    )
-    DEFAULT_API_PAUSE = 1
-    DEFAULT_API_CHUNK = 10
-    DEFAULT_CACHE_EXPIRE = 3600
-
     def __init__(self, savedir=None, api_pause=None, api_timeout=None, api_chunk=None,
                  cache_path=None, cache_expire=None, allowed_distribution_formats=None,
                  **kwargs):
         super().__init__(**kwargs)
 
         self.savedir = savedir
-        self.api_chunk = api_chunk or self.DEFAULT_API_CHUNK
-        self.api_pause = api_pause or self.DEFAULT_API_PAUSE
-        self.api_timeout = api_timeout
+        self.api_chunk = api_chunk or API_CHUNK
+        self.api_pause = api_pause or API_PAUSE
+        self.api_timeout = api_timeout or API_TIMEOUT
+        self.cache_expire = cache_expire or CACHE_EXPIRE
         self.allowed_distribution_formats = (
-            allowed_distribution_formats or self.DEFAULT_ALLOWED_DISTRIBUTION_FORMATS
+            allowed_distribution_formats or ALLOWED_DISTRIBUTION_FORMATS
         )
         self.statistics = None
 
@@ -125,7 +111,7 @@ class RequirementsAnalyzer(RequirementsParser):
         if not path:
             session = requests.Session()
         else:
-            expire = expire or self.DEFAULT_CACHE_EXPIRE
+            expire = expire or self.cache_expire
             session = CachedSession(
                 backend=SQLiteCache(path),
                 expire_after=expire,
@@ -146,7 +132,7 @@ class RequirementsAnalyzer(RequirementsParser):
         Returns:
             requests.Response: Response object from request.
         """
-        endpoint_url = self.PACKAGE_DETAIL_ENDPOINT.format(name=name)
+        endpoint_url = PACKAGE_DETAIL_ENDPOINT.format(name=name)
         response = self.request_session.get(
             endpoint_url,
             timeout=self.api_timeout,
@@ -176,7 +162,7 @@ class RequirementsAnalyzer(RequirementsParser):
         Returns:
             requests.Response: Response object from request.
         """
-        endpoint_url = self.PACKAGE_RELEASES_ENDPOINT.format(name=name)
+        endpoint_url = PACKAGE_RELEASES_ENDPOINT.format(name=name)
         response = self.request_session.get(
             endpoint_url,
             timeout=self.api_timeout,
@@ -244,7 +230,7 @@ class RequirementsAnalyzer(RequirementsParser):
         # Build save file if save is enabled
         if self.savedir:
             logger.debug("Wrote save to: {}".format(save_file))
-            save_file.write_text(json.dumps(output, indent=4))
+            save_file.write_text(json.dumps(output))
 
         return output
 

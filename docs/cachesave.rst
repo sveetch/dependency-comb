@@ -71,3 +71,16 @@ Cleaning
 Finally, you can remove all saves with the option ``--clean-save``, the
 *save* directory will be removed before starting analyze so it will start with a blank
 save directory.
+
+Size
+****
+
+Obviously, the more requirements you have, the more cache or save size will grow.
+
+A big project analyzed with around 140 requirements, including big packages like Django,
+numpy, Pillow and more, get a cache or save around a total of 120Mo.
+
+However if the cache or save is shared through many projects, the size is expected to
+grow less because it is likely those projects share many packages that won't have
+to be stored again.
+
