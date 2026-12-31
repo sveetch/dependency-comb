@@ -247,9 +247,9 @@ def report_command(*args, **parameters):
         # Find the path of the cache file if not explicitely given
         if not cache_filepath:
             try:
-                cache_filepath = Path.home() / ".cache/comb-cache.sqlite"
+                cache_filepath = Path.home() / CACHE_RELATIVE_FILEPATH
             except RuntimeError:
-                cache_filepath = Path.cwd() / ".cache/comb-cache.sqlite"
+                cache_filepath = Path.cwd() / CACHE_RELATIVE_FILEPATH
 
             logger.debug("Cache file: {}".format(cache_filepath))
             # Clean existing cache if required to

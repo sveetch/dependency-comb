@@ -6,7 +6,7 @@ from freezegun import freeze_time
 
 from packaging.requirements import Requirement, SpecifierSet
 
-from dependency_comb.models.package import PackageRequirement
+from dependency_comb.models import PackageRequirement
 
 
 @freeze_time("2024-07-25 10:00:00")

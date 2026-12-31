@@ -23,7 +23,7 @@ class PackageRequirement(ExportMixin):
     computation from the Analyzer. When parsing has failed, all attributes depending
     from collection and computation will be null.
 
-    The requirement parser will only set value on the following attributes:
+    The requirement parser will only set value for the following attributes:
 
     * ``name``;
     * ``url``;
@@ -37,12 +37,6 @@ class PackageRequirement(ExportMixin):
         source (string): A requirement line to parse.
 
     Keyword Arguments:
-        environment (dict): Optionnal dictionnary of environment variables to use
-            for specifier marker resolution. If requirements involve markers and this
-            attribute is empty, requirements with markers will fail on parsing. When
-            environment is empty, all markers are assumed to be valid.
-
-    Attributes:
         source (string): Given requirement source. The source string is expected to be
             stripped from leading whitespaces else it could causes unexpected parsing
             false positive.
@@ -50,7 +44,10 @@ class PackageRequirement(ExportMixin):
             its Path object. Else it will be null.
         lineno (integer): Line number of source from requirement file, if source does
             not come from a requirement file it will be a zero value.
-        environment (dict): Given environment dictionnary
+        environment (dict): Optionnal dictionnary of environment variables to use
+            for specifier marker resolution. If requirements involve markers and this
+            attribute is empty, requirements with markers will fail on parsing. When
+            environment is empty, all markers are assumed to be valid.
         status (string): Computed requirement status from parsing processes. Status can
             be:
 

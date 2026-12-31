@@ -7,6 +7,6 @@ Finally we expose a 'tomllib' module that is working identically.
 import sys
 
 if sys.version_info >= (3, 11):
-    import tomllib
+    import tomllib  # noqa: F401,F403
 else:
-    import tomli as tomllib
+    import tomli as tomllib  # noqa: F401,F403

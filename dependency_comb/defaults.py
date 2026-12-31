@@ -22,7 +22,7 @@ API_TIMEOUT = 15
 CACHE_EXPIRE = 3600
 
 # Path for cache file, relatively to the user or current directory
-CACHE_RELATIVE_FILEPATH = ".cache/comb-cache.sqlite"
+CACHE_RELATIVE_FILEPATH = "~/.cache/comb-cache.sqlite"
 
 # Endpoint URL for package detail
 PACKAGE_DETAIL_ENDPOINT = "https://pypi.org/pypi/{name}/json"

@@ -130,11 +130,9 @@ class ConfigLoader:
         if ending_point is None:
             ending_point = Path.home()
 
-            # Ensure the starting point comes from ending point
-            try:
-                rel = starting_point.relative_to(ending_point)
-            except ValueError:
-                # We did not found any user config, stop there
+            # Ensure the starting point comes from ending point else this is an error,
+            # we stop there
+            if not starting_point.is_relative_to(ending_point):
                 return None
 
         user_config = self.scan_parent_until(starting_point, ending_point)
