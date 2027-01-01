@@ -14,6 +14,7 @@ from ..defaults import (
 )
 from ..exceptions import DependencyCombError, FormatterEmptyContentError
 from ..formatting import DEFAULT_FORMAT, AVAILABLE_FORMATS, output_formatted_content
+from ..loaders.configuration import ConfigLoader
 from .. import __pkgname__
 
 
@@ -101,9 +102,8 @@ from .. import __pkgname__
     **richclick_only(panel="Output"),
 )
 @click.option(
-    "--failures/--no-failures",
+    "--no-failures",
     is_flag=True,
-    default=True,
     help=(
         "Include requirement analyze failures in a different table. "
         "[default: enabled]"
@@ -111,9 +111,8 @@ from .. import __pkgname__
     **richclick_only(panel="Output"),
 )
 @click.option(
-    "--duplicates/--no-duplicates",
+    "--no-duplicates",
     is_flag=True,
-    default=True,
     help=(
         "Include requirement analyze duplicates in a different table. "
         "[default: enabled]"
@@ -121,21 +120,21 @@ from .. import __pkgname__
     **richclick_only(panel="Output"),
 )
 @click.option(
-    "--cache-filepath",
+    "--cache-path",
     type=click.Path(
         file_okay=True,
         dir_okay=False,
         path_type=Path,
-        resolve_path=True,
+        resolve_path=False,
     ),
-    default=None,
+    default=CACHE_RELATIVE_FILEPATH,
     required=False,
     metavar="FILEPATH",
     help=(
-        "The file path where to write cached requests. On default it will be "
-        "'{}' relatively to the user directory (or "
-        "the current directory if user directory can not be resolved)."
-    ).format(CACHE_RELATIVE_FILEPATH),
+        "The file path where to write cached requests. Relative path will be resolved "
+        "relatively to the current directory but '~' character can be used to resolve "
+        "from user directory."
+    ),
     show_default=True,
     **richclick_only(panel="Cache"),
 )
@@ -193,6 +192,35 @@ from .. import __pkgname__
     ),
     **richclick_only(panel="Save"),
 )
+@click.option(
+    "--conf",
+    type=click.Path(
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        path_type=Path,
+        resolve_path=True,
+    ),
+    default=None,
+    required=False,
+    metavar="FILEPATH",
+    help=(
+        "Explicit path to a TOML file with configuration for report options. If not "
+        "given, Comb will try to discover a valid configuration file starting from "
+        "current directory up to the user directory."
+    ),
+    show_default=True,
+    **richclick_only(panel="Configuration"),
+)
+@click.option(
+    "--no-conf-discovery",
+    is_flag=True,
+    help=(
+        "Disable discovery of configuration file. Only the explicit one from '--conf'"
+        "will be loaded if given."
+    ),
+    **richclick_only(panel="Configuration"),
+)
 @click.pass_context
 def report_command(*args, **parameters):
     """
@@ -209,32 +237,37 @@ def report_command(*args, **parameters):
 
     source = parameters["source"].read()
 
-    # Analyzer opts
-    destination = parameters["destination"]
-    environment = json.loads(parameters["env"].read_text()) if parameters["env"] else {}
-    api_chunk = parameters["chunk"] or None
-    api_pause = parameters["pause"] or None
-    api_timeout = parameters["timeout"] or None
+    # Starting config with initial values (either from defaults or options)
+    conf_loader = ConfigLoader(
+        environment=(
+            json.loads(parameters["env"].read_text())
+            if parameters["env"]
+            else {}
+        ),
+        api_chunk=parameters["chunk"] or None,
+        api_pause=parameters["pause"] or None,
+        api_timeout=parameters["timeout"] or None,
+        # Cache opts
+        cache_path=parameters["cache_path"],
+        disabled_cache=parameters["no_cache"],
+        cache_expire=parameters["cache_expire"],
+        # Save opts
+        savedir=parameters["savedir"],
+        # Formatter opts
+        formatter=parameters["format"],
+        disabled_failures=parameters["no_failures"],
+        disabled_duplicates=parameters["no_duplicates"],
+    )
 
-    # Cache opts
-    cache_filepath = parameters["cache_filepath"]
-    cache_disabled = parameters["no_cache"]
-    cache_expire = parameters["cache_expire"]
-    clean_cache = parameters["clean_cache"]
-
-    # Save opts
-    savedir = parameters["savedir"]
-    clean_save = parameters["clean_save"]
-
-    # Formatter opts
-    format_name = parameters["format"]
-    with_failures = parameters["failures"]
-    with_duplicates = parameters["duplicates"]
+    config = conf_loader.discover(
+        conf=parameters["conf"],
+        no_discovery=parameters["no_conf_discovery"]
+    )
 
     # Find the source path and its basepath
     requirements_path = None
     if parameters["source"].name == "<stdin>":
-        # Since stdin cannot have a basepath like a file we assume the current working
+        # Since stdin cannot have a basepath like a file we assume it is the current
         # directory
         basepath = Path.cwd()
     else:
@@ -242,57 +275,50 @@ def report_command(*args, **parameters):
         # Resolve basepath from file parent directory
         basepath = requirements_path.parent.resolve()
 
-    # Manage cache config if it is enabled
-    if not cache_disabled:
-        # Find the path of the cache file if not explicitely given
-        if not cache_filepath:
-            try:
-                cache_filepath = Path.home() / CACHE_RELATIVE_FILEPATH
-            except RuntimeError:
-                cache_filepath = Path.cwd() / CACHE_RELATIVE_FILEPATH
-
-            logger.debug("Cache file: {}".format(cache_filepath))
-            # Clean existing cache if required to
-            if clean_cache and cache_filepath.exists():
-                logger.debug("Cleaning existing cache file")
-                cache_filepath.unlink(missing_ok=True)
+    # Manage cache filepath
+    if not config.disabled_cache:
+        logger.debug("Cache file: {}".format(config.cache_path))
+        # Clean existing cache if required to
+        if parameters["clean_cache"] and config.cache_path.exists():
+            logger.debug("Cleaning existing cache file")
+            config.cache_path.unlink(missing_ok=True)
 
     else:
         logger.debug("Cache is disabled")
-        cache_filepath = None
-        if clean_cache:
+        config.cache_path = None
+        if parameters["clean_cache"]:
             logger.debug("Cache can not be cleaned if it is disabled")
 
-    # Manage request save config
-    if savedir:
-        logger.debug("Save directory: {}".format(savedir))
+    # Manage request save directory
+    if config.savedir:
+        logger.debug("Save directory: {}".format(config.savedir))
 
         # Clean existing save directory if required to
-        if clean_save and savedir.exists():
+        if parameters["clean_save"] and config.savedir.exists():
             logger.debug("Cleaning existing save directory")
-            rmtree(savedir)
+            rmtree(config.savedir)
 
-        if not savedir.exists():
-            savedir.mkdir(parents=True)
+        if not config.savedir.exists():
+            config.savedir.mkdir(parents=True)
     else:
         logger.debug("Save is disabled")
-        if clean_save:
+        if parameters["clean_save"]:
             logger.debug("Save can not be cleaned if it is disabled")
 
     # Analyze requirements
     try:
         analyzer = RequirementsAnalyzer(
-            savedir=savedir,
-            api_chunk=api_chunk,
-            api_pause=api_pause,
-            api_timeout=api_timeout,
-            cache_path=cache_filepath,
-            cache_expire=cache_expire,
+            savedir=config.savedir,
+            api_chunk=config.api_chunk,
+            api_pause=config.api_pause,
+            api_timeout=config.api_timeout,
+            cache_path=config.cache_path,
+            cache_expire=config.cache_expire,
         )
         packages = analyzer.inspect(
             source,
             path=requirements_path,
-            environment=environment,
+            environment=config.environment,
             strict=False,
             basepath=basepath,
         )
@@ -303,16 +329,16 @@ def report_command(*args, **parameters):
     # Output formatted content depending format and output method
     try:
         output_formatted_content(
-            format_name,
+            config.formatter,
             packages,
-            destination=destination,
+            destination=parameters["destination"],
             statistics=analyzer.statistics,
-            with_failures=with_failures,
-            with_duplicates=with_duplicates,
+            with_failures=not config.disabled_failures,
+            with_duplicates=not config.disabled_duplicates,
         )
     except FormatterEmptyContentError as e:
         click.echo(str(e))
         raise click.Abort()
 
-    if destination:
-        logger.info("Report written to: {}".format(destination))
+    if parameters["destination"]:
+        logger.info("Report written to: {}".format(parameters["destination"]))

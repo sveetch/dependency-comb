@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 import pytest
 
@@ -75,6 +76,11 @@ def test_project_missing_section(tmp_path, caplog):
             logging.DEBUG,
             "Found a project configuration but not elligible: {}".format(config_path),
         ),
+        (
+            __pkgname__,
+            logging.DEBUG,
+            "Starting path is not relative to ending path: {}".format(Path.home()),
+        ),
     ]
 
 
@@ -95,6 +101,25 @@ def test_user_missing_section(tmp_path):
         "Found configuration does not include the required section "
         "'{}': {}".format(CONFIG_TOML_SECTION, config_path)
     )
+
+
+def test_get_object():
+    """
+    Method 'get_object' should return a ProjectConfiguration object initialized with
+    default values and then possible initial options to override defaults.
+    """
+    discover = ConfigLoader(
+        api_chunk=42,
+        environment={"foo": "bar"},
+    )
+    config = discover.get_object()
+
+    # Default values are not changed
+    assert config.api_timeout == API_TIMEOUT
+    assert config.origin is None
+    # Overrided options from loaded values
+    assert config.api_chunk == 42
+    assert config.environment == {"foo": "bar"}
 
 
 def test_project_config(tmp_path):

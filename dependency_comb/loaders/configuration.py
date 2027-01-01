@@ -23,7 +23,16 @@ class ConfigLoader:
     It manager either a project configuration (named  from setting
     ``CONFIG_PROJECT_FILENAME``) or an user configuration (named  from setting
     ``CONFIG_USER_FILENAME``).
+
+    Arguments:
+        **kwargs: All initial options to set when ProjectConfiguration is initialized.
     """
+    def __init__(self, *args, **kwargs):
+        self.initial_options = kwargs
+
+    def get_object(self):
+        return ProjectConfiguration(**self.initial_options)
+
     def parse(self, path):
         """
         Parse given file and load it as a ProjectConfiguration object.
@@ -42,20 +51,21 @@ class ConfigLoader:
         except tomllib.TOMLDecodeError as e:
             raise ConfigLoaderError("Invalid TOML format: {}".format(str(e)))
 
+        # Ensure load file have required structure
         if (
             CONFIG_SECTION_PATH[0] in data
             and CONFIG_SECTION_PATH[1] in data[CONFIG_SECTION_PATH[0]]
         ):
             options = data[CONFIG_SECTION_PATH[0]][CONFIG_SECTION_PATH[1]]
-            config = ProjectConfiguration()
+            config = self.get_object()
             config.load(options, origin=path)
 
             return config
+
+        # Invalid file is an error
         else:
-            raise ConfigLoaderInvalid(
-                "Found configuration does not include the required section "
-                "'{}': {}".format(CONFIG_TOML_SECTION, path)
-            )
+            msg = "Found configuration does not include the required section '{}': {}"
+            raise ConfigLoaderInvalid(msg.format(CONFIG_TOML_SECTION, path))
 
     def scan_parent_until(self, starting_point, ending_point):
         """
@@ -75,6 +85,7 @@ class ConfigLoader:
             if v == ending_point.parent:
                 break
 
+            logger.debug("Looking for: {}".format(v / CONFIG_USER_FILENAME))
             if (v / CONFIG_USER_FILENAME).exists():
                 return v / CONFIG_USER_FILENAME
 
@@ -88,13 +99,13 @@ class ConfigLoader:
         * Then try to find a user config, going back up until the *endpoint point*
           directory;
 
-        Once a valid configuration file is found, the finding process stops.
+        Once a valid config file is found, the finding process stops.
 
-        A project configuration without the required Comb section is just ignored and
+        A project config without the required Comb section is just ignored and
         won't stop to search for an user config.
 
-        Finally a configuration file must be a valid TOML file with a section for
-        Comb, if any found configuration is not valid TOML, an error will be raised.
+        Finally a config file must be a valid TOML file with a section for
+        Comb, if any found config is not valid TOML, an error will be raised.
 
         Arguments:
             starting_point (Path): The directory path where to start searching.
@@ -104,6 +115,9 @@ class ConfigLoader:
                 for searching an user config file. The starting point path must be
                 in the endpoint point, else the latter is ignored and user config is
                 only searched in the starting point.
+
+        Returns:
+            Path: A path to a valid config file if found else None.
         """
         project_config = starting_point / CONFIG_PROJECT_FILENAME
 
@@ -113,30 +127,52 @@ class ConfigLoader:
             try:
                 parsed = self.parse(project_config)
             except ConfigLoaderInvalid:
-                logger.debug(
-                    "Found a project configuration but not elligible: {}".format(
-                        project_config
-                    )
-                )
+                msg = "Found a project configuration but not elligible: {}"
+                logger.debug(msg.format(project_config))
             else:
                 if parsed:
                     return parsed
 
         # Direct path holding user config
         if (starting_point / CONFIG_USER_FILENAME).exists():
+            msg = "Found configuration path: {}"
+            logger.debug(msg.format(starting_point / CONFIG_USER_FILENAME))
             return self.parse(starting_point / CONFIG_USER_FILENAME)
 
         # Ensure we have an ending_point, default to the user directory
         if ending_point is None:
             ending_point = Path.home()
 
-            # Ensure the starting point comes from ending point else this is an error,
-            # we stop there
+            # Ensure the starting point comes from ending point else we stop there
             if not starting_point.is_relative_to(ending_point):
+                msg = "Starting path is not relative to ending path: {}"
+                logger.debug(msg.format(ending_point))
                 return None
 
+        # Looking for possible user config from current dir up to parent home dir
         user_config = self.scan_parent_until(starting_point, ending_point)
         if user_config:
             return self.parse(user_config)
 
+        # Not any elligible config has been found
         return None
+
+    def discover(self, conf=None, no_discovery=False):
+        """
+        Discover the current configuration.
+        """
+        if conf:
+            logger.debug("Loading given configuration path: {}".format(conf))
+            return self.parse(conf)
+
+        # No explicit conf path has been given, try to find one if it is allowed
+        if not no_discovery:
+            logger.debug("Trying to find a configuration")
+            config = self.find(Path.cwd())
+
+            if config:
+                return config
+
+        # As default we return the config with initial values
+        logger.debug("Ended using configuration from options only")
+        return self.get_object()

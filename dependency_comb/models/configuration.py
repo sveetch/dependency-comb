@@ -59,6 +59,7 @@ class ProjectConfiguration(ExportMixin):
 
     savedir: Path = None
 
+    # TODO: Does not seem accurate to include this (it is a non exposed analyzer option)
     allowed_distribution_formats: list[str] = dataclasses_field(default_factory=list)
 
     ALLOWED_LOADED_FIELDS: ClassVar[tuple[str]] = (
@@ -90,13 +91,15 @@ class ProjectConfiguration(ExportMixin):
         Returns:
             Path: Resolved absolute path. Either from user directory (if leading '~'
             character) else from current directory. Finally the path is resolved.
+
         """
         if not source:
             return None
 
         value = source
 
-        if not isinstance(value, Path):
+        # Convert path given as a string
+        if isinstance(value, str):
             value = Path(value)
 
         if not value.is_absolute():
