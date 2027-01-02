@@ -48,8 +48,8 @@ class RequirementsAnalyzer(RequirementsParser):
             response takes more time, it will raise a timeout error.
         api_chunk (integer): How many packages each chunk can process. Concretely the
             full package list to request will be cutted in chunks using this value.
-        cache_path (Path): File path where to write cache, cache will be disabled if
-            this argument value is empty.
+        cache_path (Path): File path where to write cache. On default this is empty and
+            so the cache is disabled.
         cache_expire (integer): Cache expiration time in seconds.
         allowed_distribution_formats (tuple): A list of distribution types allowed for
             releases. Distribution types not in this list will be ignored when

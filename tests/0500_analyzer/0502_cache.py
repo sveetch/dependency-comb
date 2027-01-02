@@ -25,6 +25,7 @@ def test_enabled(caplog, settings, tmp_path):
 
     assert payload["info"]["name"] == "diskette"
     assert cache_path.exists() is True
+    # We should have some logs from requests-cache or urllib3
     assert len([
         v[0] for v in caplog.record_tuples if v[0].startswith("requests_cache")
     ]) > 0
@@ -43,7 +44,7 @@ def test_disabled(caplog, settings, tmp_path):
     payload = analyzer.endpoint_package_detail("diskette").json()
 
     assert payload["info"]["name"] == "diskette"
-
+    # We should not see any logs from requests-cache or urllib3
     assert len([
         v[0] for v in caplog.record_tuples if v[0].startswith("requests_cache")
     ]) == 0

@@ -244,9 +244,9 @@ def report_command(*args, **parameters):
             if parameters["env"]
             else {}
         ),
-        api_chunk=parameters["chunk"] or None,
-        api_pause=parameters["pause"] or None,
-        api_timeout=parameters["timeout"] or None,
+        api_chunk=parameters["chunk"],
+        api_pause=parameters["pause"],
+        api_timeout=parameters["timeout"],
         # Cache opts
         cache_path=parameters["cache_path"],
         disabled_cache=parameters["no_cache"],
@@ -287,7 +287,7 @@ def report_command(*args, **parameters):
         logger.debug("Cache is disabled")
         config.cache_path = None
         if parameters["clean_cache"]:
-            logger.debug("Cache can not be cleaned if it is disabled")
+            logger.debug("Cache can not be cleaned if disabled")
 
     # Manage request save directory
     if config.savedir:
@@ -303,7 +303,7 @@ def report_command(*args, **parameters):
     else:
         logger.debug("Save is disabled")
         if parameters["clean_save"]:
-            logger.debug("Save can not be cleaned if it is disabled")
+            logger.debug("Save can not be cleaned if disabled")
 
     # Analyze requirements
     try:

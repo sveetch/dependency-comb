@@ -32,6 +32,9 @@ def test_get_package_data_invalid_name():
 def test_get_package_data_from_api():
     """
     Request to API for given package name should return proper JSON payload.
+
+    We only make very few assertion on returned data since it may change from new
+    releases.
     """
     analyzer = RequirementsAnalyzer(api_pause=None)
 

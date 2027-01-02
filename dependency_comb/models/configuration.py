@@ -39,7 +39,6 @@ class ProjectConfiguration(ExportMixin):
         cache_expire (int): Cache expiration time in seconds.
         disabled_cache (bool): To disable cache usage.
         savedir (Path): Path to the directory that will contains requests saves.
-        allowed_distribution_formats (list): List of allowed distribution format names.
     """
     origin: Path = None
 
@@ -59,9 +58,6 @@ class ProjectConfiguration(ExportMixin):
 
     savedir: Path = None
 
-    # TODO: Does not seem accurate to include this (it is a non exposed analyzer option)
-    allowed_distribution_formats: list[str] = dataclasses_field(default_factory=list)
-
     ALLOWED_LOADED_FIELDS: ClassVar[tuple[str]] = (
         "environment",
         "api_chunk",
@@ -74,7 +70,6 @@ class ProjectConfiguration(ExportMixin):
         "cache_expire",
         "disabled_cache",
         "savedir",
-        "allowed_distribution_formats",
     )
 
     def __post_init__(self):

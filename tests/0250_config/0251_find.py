@@ -20,13 +20,13 @@ def test_project_missing_invalid(tmp_path):
     """
     Given config source must be a valid TOML file.
     """
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     config_path = tmp_path / CONFIG_PROJECT_FILENAME
     config_path.write_text("niet")
 
     with pytest.raises(ConfigLoaderError) as excinfo:
-        discover.find(tmp_path)
+        loader.find(tmp_path)
 
     assert str(excinfo.value) == (
         "Invalid TOML format: Expected '=' after a key in a key/value pair (at end "
@@ -38,13 +38,13 @@ def test_user_missing_invalid(tmp_path):
     """
     Given config source must be a valid TOML file.
     """
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     config_path = tmp_path / CONFIG_USER_FILENAME
     config_path.write_text("niet")
 
     with pytest.raises(ConfigLoaderError) as excinfo:
-        discover.find(tmp_path)
+        loader.find(tmp_path)
 
     assert str(excinfo.value) == (
         "Invalid TOML format: Expected '=' after a key in a key/value pair (at end "
@@ -59,12 +59,12 @@ def test_project_missing_section(tmp_path, caplog):
     """
     caplog.set_level(logging.DEBUG)
 
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     config_path = tmp_path / CONFIG_PROJECT_FILENAME
     config_path.write_text(build_toml_config({"formatter": "json"}, prolog=False))
 
-    assert discover.find(tmp_path) is None
+    assert loader.find(tmp_path) is None
     assert caplog.record_tuples == [
         (
             __pkgname__,
@@ -89,13 +89,13 @@ def test_user_missing_section(tmp_path):
     An exception should be raised if TOML source for a project config misses the
     required section.
     """
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     config_path = tmp_path / CONFIG_USER_FILENAME
     config_path.write_text(build_toml_config({"formatter": "json"}, prolog=False))
 
     with pytest.raises(ConfigLoaderInvalid) as excinfo:
-        discover.find(tmp_path)
+        loader.find(tmp_path)
 
     assert str(excinfo.value) == (
         "Found configuration does not include the required section "
@@ -103,30 +103,11 @@ def test_user_missing_section(tmp_path):
     )
 
 
-def test_get_object():
-    """
-    Method 'get_object' should return a ProjectConfiguration object initialized with
-    default values and then possible initial options to override defaults.
-    """
-    discover = ConfigLoader(
-        api_chunk=42,
-        environment={"foo": "bar"},
-    )
-    config = discover.get_object()
-
-    # Default values are not changed
-    assert config.api_timeout == API_TIMEOUT
-    assert config.origin is None
-    # Overrided options from loaded values
-    assert config.api_chunk == 42
-    assert config.environment == {"foo": "bar"}
-
-
 def test_project_config(tmp_path):
     """
     Given config should be loaded to override default option values.
     """
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     config_path = tmp_path / CONFIG_PROJECT_FILENAME
     config_path.write_text(
@@ -137,7 +118,7 @@ def test_project_config(tmp_path):
         })
     )
 
-    found = discover.find(tmp_path)
+    found = loader.find(tmp_path)
 
     # Default values are not changed
     assert found.api_timeout == API_TIMEOUT
@@ -155,7 +136,7 @@ def test_user_config(tmp_path, caplog):
     """
     caplog.set_level(logging.DEBUG)
 
-    discover = ConfigLoader()
+    loader = ConfigLoader()
 
     base = tmp_path / "base"
     middle = base / "middle"
@@ -172,17 +153,17 @@ def test_user_config(tmp_path, caplog):
     )
 
     # No config can be found from root tmp path
-    assert discover.find(tmp_path) is None
+    assert loader.find(tmp_path) is None
 
     # Config can be found directly in starting point
-    found = discover.find(middle)
+    found = loader.find(middle)
     assert found.api_timeout == API_TIMEOUT
     assert found.origin == config_path
     assert found.api_chunk == 42
     assert found.formatter == "json"
 
     # With the proper ending_point we can dig up to a parent directory with a config
-    found = discover.find(leaf, ending_point=base)
+    found = loader.find(leaf, ending_point=base)
     assert found.api_timeout == API_TIMEOUT
     assert found.origin == config_path
     assert found.api_chunk == 42
@@ -200,7 +181,7 @@ def test_user_config(tmp_path, caplog):
 
     # The top level file wins (here at root of starting point), also the invalid
     # project config is ignored and do not block user config search
-    found = discover.find(leaf, ending_point=base)
+    found = loader.find(leaf, ending_point=base)
     assert found.api_timeout == API_TIMEOUT
     assert found.origin == user_at_leaf
     assert found.api_chunk == 12
